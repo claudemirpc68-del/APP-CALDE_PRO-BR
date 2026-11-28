@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CaldePro BR - App Android Offline</title>
+  <style>
+    :root {
+      --bg: #101216;
+      --surface: #191D24;
+      --card: #222730;
+      --card-border: #343B47;
+      --orange: #FF6D00;
+      --orange-light: #FF9E40;
+      --amber: #FFB300;
+      --cyan: #00E5FF;
+      --green: #00E676;
+      --text: #F1F4F8;
+      --text-sec: #9AA5B4;
+      --text-muted: #6B7685;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #0b0c0e;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px;
+    }
+
+    /* Simulação de carcaça de smartphone Android */
+    .device-frame {
+      width: 100%;
+      max-width: 420px;
+      height: 860px;
+      background: var(--bg);
+      border-radius: 36px;
+      border: 8px solid #282D35;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Barra de status Android */
+    .status-bar {
+      height: 28px;
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 18px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sec);
+    }
+
+    .app-container {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      scrollbar-width: thin;
+      scrollbar-color: var(--card-border) transparent;
+    }
+
+    /* Header */
+    .app-header {
+      padding: 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .btn-back {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 20px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+    }
+    .btn-back:active { background: var(--card); }
+
+    .header-title-box h1 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-icon {
+      width: 12px;
+      height: 12px;
+      background: var(--orange);
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .header-subtitle {
+      font-size: 11px;
+      color: var(--text-sec);
+      margin-top: 2px;
+    }
+
+    /* Telas */
+    .screen {
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    /* Offline badge */
+    .offline-card {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 230, 118, 0.12);
+      border: 1px solid var(--green);
+      color: var(--green);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-top: 8px;
+    }
+    .dot-green {
+      width: 6px;
+      height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--amber);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* Botões da tela inicial */
+    .menu-button {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .menu-button:hover, .menu-button:active {
+      background: var(--card);
+      border-color: var(--orange);
+      transform: translateY(-1px);
+    }
+    .menu-button.highlight {
+      border: 2px solid var(--orange);
+      background: var(--card);
+    }
+    .menu-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .menu-button.highlight .menu-title {
+      color: var(--orange-light);
+    }
+    .menu-tag {
+      font-size: 9px;
+      background: rgba(0, 229, 255, 0.18);
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+    .menu-desc {
+      font-size: 12px;
+      color: var(--text-sec);
+      margin-top: 2px;
+    }
+    .menu-arrow {
+      color: var(--orange);
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    /* Módulo Cilindro Inputs */
+    .card-box {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .input-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sec);
+    }
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-field {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px 48px 12px 14px;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-field:focus {
+      border-color: var(--orange);
+    }
+    .input-unit {
+      position: absolute;
+      right: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--amber);
+      pointer-events: none;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Seletor de Modo */
+    .mode-selector {
+      display: flex;
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 4px;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      background: transparent;
+      border: none;
+      color: var(--text-sec);
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .mode-btn.active {
+      background: var(--orange);
+      color: #000;
+    }
+
+    /* Botão de Exemplo */
+    .preset-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-preset {
+      flex: 1;
+      padding: 8px;
+      background: transparent;
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-preset.cyan {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Card de Resultado */
+    .result-card {
+      background: #17212D;
+      border: 2px solid var(--cyan);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .result-card.sub {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+    }
+    .result-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--cyan);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .result-val-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .result-value {
+      font-size: 28px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .result-unit {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--orange);
+    }
+    .result-formula {
+      font-size: 11px;
+      color: var(--text-sec);
+      margin-top: 6px;
+    }
+
+    /* Canvas 2D */
+    .canvas-container {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    canvas {
+      width: 100%;
+      height: 150px;
+      border-radius: 8px;
+    }
+
+    /* Botão Copiar */
+    .btn-action {
+      background: var(--orange);
+      color: #000;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-action:active {
+      background: var(--orange-light);
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #00E676;
+      color: #000;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      z-index: 99;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="device-frame">
+    <!-- Barra Superior Android -->
+    <div class="status-bar">
+      <span style="font-weight:900; color:var(--orange-light); letter-spacing:1px;">BY: CLAUDEMIR</span>
+      <span>📶 OFFLINE 🔋 100%</span>
+    </div>
+
+    <!-- Header Fixo -->
+    <div class="app-header">
+      <button class="btn-back" id="btnBack" onclick="goToHome()">←</button>
+      <div class="header-title-box">
+        <h1 id="headerTitle"><span class="badge-icon"></span> CALDEPRO BR</h1>
+        <div class="header-subtitle" id="headerSub">Cálculos Industriais de Caldeiraria</div>
+      </div>
+    </div>
+
+    <div class="app-container">
+      
+      <!-- ================= TELA INICIAL (DASHBOARD) ================= -->
+      <div class="screen active" id="screenHome">
+        
+        <div class="offline-card">
+          <div style="font-size:18px; font-weight:900; letter-spacing:1px;">CALDEPRO BR</div>
+          <div style="font-size:12px; color:var(--text-sec); margin-top:2px;">Aplicativo Android para Caldeiraria e Soldagem</div>
+          <div>
+            <span class="offline-pill"><span class="dot-green"></span> 100% OFFLINE • OFICINA & CAMPO</span>
+          </div>
+        </div>
+
+        <div class="section-title">Módulos de Cálculo</div>
+
+        <!-- 1. Desenvolvimento de Cilindro -->
+        <div class="menu-button highlight" onclick="openModule('cylinder')">
+          <div>
+            <div class="menu-title">
+              Desenvolvimento de Cilindro
+              <span class="menu-tag">ATIVO v1.0</span>
+            </div>
+            <div class="menu-desc">Diâmetro, espessura, folga de solda e corte</div>
+          </div>
+          <div class="menu-arrow">➔</div>
+        </div>
+
+        <!-- 2. Desenvolvimento de Cone -->
+        <div class="menu-button" onclick="openPlaceholder('Desenvolvimento de Cone', 'Cálculo para traçado e corte de cones retos e truncados.', ['Raio Maior (R) e Menor (r)', 'Abertura Angular (θ)', 'Geratriz e Altura do Cone', 'Planificação de arco de chapa'])">
+          <div>
+            <div class="menu-title">Desenvolvimento de Cone</div>
+            <div class="menu-desc">Cones retos, truncados, raio e abertura angular</div>
+          </div>
+          <div class="menu-arrow">➔</div>
+        </div>
+
+        <!-- 3. Redução Concêntrica -->
+        <div class="menu-button" onclick="openPlaceholder('Redução Concêntrica', 'Transições circulares de diâmetros diferentes para dutos e tubulações.', ['Diâmetro Maior (D1) e Menor (D2)', 'Altura da Redução (H)', 'Ângulo de inclinação', 'Gabarito de corte'])">
+          <div>
+            <div class="menu-title">Redução Concêntrica</div>
+            <div class="menu-desc">Transições circulares de diâmetros diferentes</div>
+          </div>
+          <div class="menu-arrow">➔</div>
+        </div>
+
+        <!-- 4. Curva de Gomos -->
+        <div class="menu-button" onclick="openPlaceholder('Curva de Gomos', 'Traçado de curvas em gomos para tubulações de grande porte.', ['Curvas de 90°, 45° ou qualquer grau', 'N gomos e 2 meio-gomos', 'Raio de curvatura (R)', 'Tabela de geratrizes'])">
+          <div>
+            <div class="menu-title">Curva de Gomos</div>
+            <div class="menu-desc">Curvas de 90°, 45° ou qualquer grau com N setores</div>
+          </div>
+          <div class="menu-arrow">➔</div>
+        </div>
+
+        <!-- 5. Peso da Chapa -->
+        <div class="menu-button" onclick="openPlaceholder('Peso da Chapa', 'Cálculo de massa de chapas planas para orçamento e içamento.', ['Aço Carbono (7,85 kg/m²/mm)', 'Aço Inox (8,00 kg/m²/mm)', 'Alumínio (2,70 kg/m²/mm)', 'Peso por m² e peso total'])">
+          <div>
+            <div class="menu-title">Peso da Chapa</div>
+            <div class="menu-desc">Aço Carbono, Inox e Alumínio por dimensão e espessura</div>
+          </div>
+          <div class="menu-arrow">➔</div>
+        </div>
+
+        <!-- 6. Peso do Tubo -->
+        <div class="menu-button" onclick="openPlaceholder('Peso do Tubo', 'Massa linear e total de tubos industriais.', ['Diâmetro Externo e Parede (mm)', 'Tabela Schedule 10/40/80', 'Peso vazio e com água para teste'])">
+          <div>
+            <div class="menu-title">Peso do Tubo</div>
+            <div class="menu-desc">Tubulações industriais schedule e milimétricas</div>
+          </div>
+          <div class="menu-arrow">➔</div>
+        </div>
+
+        <!-- 7. Área da Chapa -->
+        <div class="menu-button" onclick="openPlaceholder('Área da Chapa', 'Cálculo de metragem quadrada de chapa para compra e pintura.', ['Retângulos e polígonos', 'Aproveitamento e perdas', 'Consumo de tinta por m²'])">
+          <div>
+            <div class="menu-title">Área da Chapa</div>
+            <div class="menu-desc">Metragem quadrada (m²) para corte e orçamento</div>
+          </div>
+          <div class="menu-arrow">➔</div>
+        </div>
+
+        <!-- 8. Volume de Tanques -->
+        <div class="menu-button" onclick="openPlaceholder('Volume de Tanques', 'Cálculo de capacidade em litros e m³.', ['Tanques verticais e horizontais', 'Tampos abaulados e torisféricos', 'Régua de medição de nível'])">
+          <div>
+            <div class="menu-title">Volume de Tanques</div>
+            <div class="menu-desc">Cilíndricos verticais, horizontais e tampos torisféricos</div>
+          </div>
+          <div class="menu-arrow">➔</div>
+        </div>
+
+        <!-- 9. Pitágoras -->
+        <div class="menu-button" onclick="openPlaceholder('Pitágoras & Esquadro', 'Alinhamento e esquadrejamento de estruturas e chapas.', ['Hipotenusa (a² + b² = c²)', 'Regra do esquadro 3-4-5', 'Conferência de diagonais'])">
+          <div>
+            <div class="menu-title">Pitágoras</div>
+            <div class="menu-desc">Triângulos, hipotenusas, esquadro 3-4-5 e diagonais</div>
+          </div>
+          <div class="menu-arrow">➔</div>
+        </div>
+
+        <!-- 10. Conversor mm/pol -->
+        <div class="menu-button" onclick="openPlaceholder('Conversor mm/pol', 'Conversões rápidas para o chão de fábrica.', ['Milímetros para polegada fracionária', 'Fração para decimal', 'Tabela de bitolas de chapas'])">
+          <div>
+            <div class="menu-title">Conversor mm/pol</div>
+            <div class="menu-desc">Milímetros, polegadas fracionárias (1/16, 1/8) e decimais</div>
+          </div>
+          <div class="menu-arrow">➔</div>
+        </div>
+
+        <!-- 11. Configurações -->
+        <div class="menu-button" onclick="openSettings()">
+          <div>
+            <div class="menu-title">Configurações</div>
+            <div class="menu-desc">Casas decimais, tolerâncias e preferências de cálculo</div>
+          </div>
+          <div class="menu-arrow">➔</div>
+        </div>
+
+        <div style="height: 20px;"></div>
+      </div>
+
+
+      <!-- ================= MÓDULO 1: DESENVOLVIMENTO DE CILINDRO ================= -->
+      <div class="screen" id="screenCylinder">
+        
+        <!-- Bloco Fórmula -->
+        <div class="card-box">
+          <div style="font-size:11px; font-weight:800; color:var(--amber);">FÓRMULA INDUSTRIAL & CRITÉRIO DE CALANDRAGEM</div>
+          <div style="font-size:17px; font-weight:800; color:#fff; margin-top:4px;">Desenvolvimento = π × Diâmetro</div>
+          <div class="mode-selector">
+            <button class="mode-btn active" id="modeNeutral" onclick="setMode('neutral')">Diâmetro Médio (Dm = Dext - e) ⭐</button>
+            <button class="mode-btn" id="modeExternal" onclick="setMode('external')">Diâmetro Externo (π × Dext)</button>
+          </div>
+        </div>
+
+        <!-- Predefinições de Oficina / Calandra Real -->
+        <div class="preset-btns" style="flex-wrap: wrap;">
+          <button class="btn-preset cyan" style="flex: 1 1 100%; border-width: 1.5px; font-size: 13px;" onclick="loadExample(3500, 12.5, 0, 2000, 'neutral')">⚡ Vaso de Pressão / Tanque (D = 3500 mm • e = 12,5 mm)</button>
+          <button class="btn-preset" style="flex: 1;" onclick="loadExample(600, 6.35, 2.0, 1500, 'neutral')">⚡ Calandra Real (D = 600 mm • 1/4" • Raiz 2mm)</button>
+          <button class="btn-preset" style="flex: 1;" onclick="loadExample(1200, 9.53, 0, 2000, 'neutral')">⚡ Duto Pesado (D = 1200 mm • 3/8")</button>
+        </div>
+
+        <div class="section-title">Parâmetros de Fabricação</div>
+
+        <!-- Inputs Obrigatórios -->
+        <div class="input-group">
+          <label class="input-label">Diâmetro Externo (mm)</label>
+          <div class="input-wrapper">
+            <input type="number" id="inDiameter" class="input-field" value="3500" step="any" oninput="calculate()">
+            <span class="input-unit">mm</span>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="input-group">
+            <label class="input-label">Espessura (mm)</label>
+            <div class="input-wrapper">
+              <input type="number" id="inThickness" class="input-field" value="12.5" step="any" oninput="calculate()">
+              <span class="input-unit">mm</span>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">Folga Solda (mm)</label>
+            <div class="input-wrapper">
+              <input type="number" id="inWeldGap" class="input-field" value="0" step="any" oninput="calculate()">
+              <span class="input-unit">mm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Altura da Virola (mm) [Para Área & Peso]</label>
+          <div class="input-wrapper">
+            <input type="number" id="inHeight" class="input-field" value="2000" step="any" oninput="calculate()">
+            <span class="input-unit">mm</span>
+          </div>
+        </div>
+
+        <div class="section-title">Resultados do Desenvolvimento</div>
+
+        <!-- 1. Comprimento da Chapa -->
+        <div class="result-card">
+          <div class="result-label">Comprimento da Chapa (Corte)</div>
+          <div class="result-val-row">
+            <span class="result-value" id="outLength">1570,80</span>
+            <span class="result-unit">mm</span>
+          </div>
+          <div class="result-formula" id="outFormula">C = π × 500,00 = 1570,80 mm</div>
+        </div>
+
+        <!-- 2. Área da Chapa -->
+        <div class="result-card sub">
+          <div class="result-label" style="color:var(--orange);">Área da Chapa</div>
+          <div class="result-val-row">
+            <span class="result-value" id="outAreaM2" style="font-size:22px;">1,5708</span>
+            <span class="result-unit">m²</span>
+          </div>
+          <div class="result-formula" id="outAreaMm2">1.570.796 mm² (Comprimento × Altura)</div>
+        </div>
+
+        <!-- 3. Peso Estimado -->
+        <div class="result-card sub" id="boxWeight">
+          <div class="result-label" style="color:var(--amber);">Peso Estimado (Aço Carbono)</div>
+          <div class="result-val-row">
+            <span class="result-value" id="outWeight" style="font-size:22px;">0,00</span>
+            <span class="result-unit">kg</span>
+          </div>
+          <div class="result-formula">Densidade: 7,85 kg/m²/mm</div>
+        </div>
+
+        <!-- Card: Critérios de Fabricação & Calandragem (Externo vs Médio) -->
+        <div class="section-title" style="color:var(--amber);">Critérios de Fabricação & Calandragem</div>
+        <div class="card-box" style="border: 1.5px solid var(--amber); background: #161A22; padding: 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div style="font-size:11px; font-weight:800; color:var(--amber); display:flex; align-items:center; gap:6px;">
+              <span>⚡</span> COMPARATIVO DE CORTE: EXTERNO vs MÉDIO
+            </div>
+            <span id="badgeCriterio" style="font-size:9px; font-weight:800; background:rgba(255,179,0,0.18); color:var(--amber); padding:2px 6px; border-radius:4px; border:1px solid var(--amber);">PADRÃO VASOS & TANQUES</span>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
+            <div style="background:var(--surface); padding:8px 10px; border-radius:8px; border:1px solid var(--card-border);">
+              <div style="font-size:10px; color:var(--text-sec); font-weight:700;">DIÂMETRO MÉDIO (Dm)</div>
+              <div style="font-size:15px; font-weight:900; color:var(--green); margin-top:2px;" id="cmpMedioVal">10.956,30 mm</div>
+              <div style="font-size:9px; color:var(--text-sec);">Dm = Dext - e (Recomendado)</div>
+            </div>
+            <div style="background:var(--surface); padding:8px 10px; border-radius:8px; border:1px solid var(--card-border);">
+              <div style="font-size:10px; color:var(--text-sec); font-weight:700;">DIÂMETRO EXTERNO (Dext)</div>
+              <div style="font-size:15px; font-weight:900; color:#fff; margin-top:2px;" id="cmpExternoVal">10.995,57 mm</div>
+              <div style="font-size:9px; color:var(--text-sec);">Dext direto (sem desconto)</div>
+            </div>
+          </div>
+
+          <div id="boxDiferencaAlerta" style="background:rgba(255, 61, 0, 0.12); border:1px solid rgba(255, 61, 0, 0.4); border-radius:8px; padding:8px 10px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:11px; font-weight:800; color:#FF5252;">⚠️ SOBRA SE CORTAR POR Dext:</span>
+              <span style="font-size:14px; font-weight:900; color:#FF5252;" id="cmpDiferencaVal">+39,27 mm</span>
+            </div>
+            <div style="font-size:10px; color:var(--text-sec); margin-top:2px;">Fórmula da divergência: ΔC = π × e = π × Espessura</div>
+          </div>
+
+          <div style="font-size:11px; color:#CAD1DB; line-height:1.45; background:var(--surface); padding:10px; border-radius:8px; border:1px solid var(--card-border);">
+            <strong style="color:var(--orange-light);">📌 Observação Importante de Fabricação:</strong>
+            <div style="margin-top:3px;">
+              Para calandragem e fabricação de vasos de pressão e tanques (ASME / NBR 7821), o desenvolvimento é feito normalmente pelo <strong>diâmetro médio / linha neutra ($D_m = D_{ext} - e$)</strong>. Usar diâmetro externo direto gera sobra de perímetro na montagem.
+            </div>
+            <div style="margin-top:6px; font-size:10.5px; color:var(--amber);">
+              ✔ Procedimentos a confirmar com a calandragem:
+              <br>• 1. Desenvolvimento por Diâmetro Médio ($D_m$ - mais comum para chapas grossas);
+              <br>• 2. Desenvolvimento por Diâmetro Externo ($D_{ext}$);
+              <br>• 3. Compensação elástica da chapa (springback).
+            </div>
+          </div>
+        </div>
+
+        <!-- Desenho 2D Cotado -->
+        <div class="section-title">Planificação 2D da Chapa</div>
+        <div class="canvas-container">
+          <canvas id="plateCanvas"></canvas>
+        </div>
+
+        <!-- Campo Visível: Relatório Técnico de Corte do Cilindro -->
+        <div class="section-title" style="color:var(--cyan);">Relatório Técnico de Corte</div>
+        <div class="card-box" style="border: 1.5px solid var(--cyan); background: #13171F; padding: 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div style="font-size:11px; font-weight:800; color:var(--cyan); display:flex; align-items:center; gap:6px;">
+              <span style="display:inline-block; width:8px; height:8px; background:var(--cyan); border-radius:2px;"></span>
+              MEMÓRIA DE CÁLCULO INDUSTRIAL
+            </div>
+            <span style="font-size:9px; font-weight:800; color:var(--orange-light); background:#222730; padding:2px 6px; border-radius:4px; border:1px solid var(--card-border);">OFICINA & CAMPO</span>
+          </div>
+          <pre id="reportBox" style="background:#0D0F13; border:1px solid var(--card-border); border-radius:8px; padding:10px; color:#F1F4F8; font-family:monospace; font-size:11px; line-height:1.45; overflow-x:auto; white-space:pre-wrap; margin:0;"></pre>
+        </div>
+
+        <!-- Botões de Ação do Relatório -->
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <button class="btn-action" style="flex:1; margin-top:0;" onclick="copyResults()">
+            <span>📋</span> Copiar Relatório
+          </button>
+          <button class="btn-action" style="flex:1; margin-top:0; background:var(--card); border:1.5px solid var(--cyan); color:var(--cyan);" onclick="downloadReport()">
+            <span>💾</span> Baixar TXT
+          </button>
+        </div>
+
+        <div style="height: 24px;"></div>
+      </div>
+
+
+      <!-- ================= PLACEHOLDER PARA OUTROS MÓDULOS ================= -->
+      <div class="screen" id="screenPlaceholder">
+        <div style="text-align:center; padding: 20px 0;">
+          <div style="width:64px; height:64px; border-radius:50%; background:rgba(255,109,0,0.15); border:2px solid var(--orange); display:flex; align-items:center; justify-content:center; margin:0 auto 16px;">
+            <span style="font-size:28px;">⚙️</span>
+          </div>
+          <h2 id="phTitle" style="font-size:20px; font-weight:800; color:#fff;">Módulo</h2>
+          <p id="phDesc" style="font-size:13px; color:var(--text-sec); margin-top:6px;">Descrição do módulo.</p>
+        </div>
+
+        <div class="card-box">
+          <div style="font-size:11px; font-weight:800; color:var(--amber); margin-bottom:10px;">RECURSOS & FÓRMULAS PREPARADOS:</div>
+          <div id="phList" style="display:flex; flex-direction:column; gap:8px; font-size:13px;"></div>
+        </div>
+
+        <button class="btn-action" style="background:var(--card); border:1px solid var(--orange); color:var(--orange-light);" onclick="goToHome()">
+          Voltar ao Menu Principal
+        </button>
+      </div>
+
+
+      <!-- ================= CONFIGURAÇÕES ================= -->
+      <div class="screen" id="screenSettings">
+        <div class="card-box">
+          <div style="font-size:11px; font-weight:800; color:var(--orange-light); margin-bottom:12px;">PREFERÊNCIAS DE CÁLCULO</div>
+          <div style="font-size:14px; font-weight:700;">Casas Decimais de Exibição</div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn-preset" onclick="setDecimals(1)">1 casa</button>
+            <button class="btn-preset" style="border-color:var(--orange); color:var(--orange);" onclick="setDecimals(2)">2 casas</button>
+            <button class="btn-preset" onclick="setDecimals(3)">3 casas</button>
+            <button class="btn-preset" onclick="setDecimals(4)">4 casas</button>
+          </div>
+        </div>
+
+        <div class="card-box" style="margin-top:12px;">
+          <div style="font-size:11px; font-weight:800; color:var(--green); margin-bottom:6px;">STATUS DO APLICATIVO</div>
+          <div style="font-size:15px; font-weight:800;">CaldePro BR v1.0.0</div>
+          <div style="font-size:12px; color:var(--text-sec); margin-top:4px;">100% Offline • Sem necessidade de internet no campo</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Toast feedback -->
+    <div class="toast" id="toast">Copiado para a área de transferência!</div>
+  </div>
+
+  <script>
+    let currentMode = 'neutral';
+    let decimalPlaces = 2;
+
+    function goToHome() {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screenHome').classList.add('active');
+      document.getElementById('btnBack').style.display = 'none';
+      document.getElementById('headerTitle').innerHTML = '<span class="badge-icon"></span> CALDEPRO BR';
+      document.getElementById('headerSub').textContent = 'Cálculos Industriais de Caldeiraria';
+    }
+
+    function openModule(moduleName) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      if (moduleName === 'cylinder') {
+        document.getElementById('screenCylinder').classList.add('active');
+        document.getElementById('btnBack').style.display = 'flex';
+        document.getElementById('headerTitle').textContent = 'Desenvolvimento de Cilindro';
+        document.getElementById('headerSub').textContent = 'Módulo 1 • Virola & Calandragem';
+        calculate();
+      }
+    }
+
+    function openPlaceholder(title, desc, features) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screenPlaceholder').classList.add('active');
+      document.getElementById('btnBack').style.display = 'flex';
+      document.getElementById('headerTitle').textContent = title;
+      document.getElementById('headerSub').textContent = 'Módulo em Preparação';
+      document.getElementById('phTitle').textContent = title;
+      document.getElementById('phDesc').textContent = desc;
+      
+      const listDiv = document.getElementById('phList');
+      listDiv.innerHTML = features.map(f => `<div><span style="color:var(--cyan); font-weight:bold;">✔</span> ${f}</div>`).join('');
+    }
+
+    function openSettings() {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screenSettings').classList.add('active');
+      document.getElementById('btnBack').style.display = 'flex';
+      document.getElementById('headerTitle').textContent = 'Configurações';
+      document.getElementById('headerSub').textContent = 'Preferências do Aplicativo';
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('modeExternal').classList.toggle('active', mode === 'external');
+      document.getElementById('modeNeutral').classList.toggle('active', mode === 'neutral');
+      calculate();
+    }
+
+    function loadExample(d, e, f, h, mode) {
+      document.getElementById('inDiameter').value = d;
+      document.getElementById('inThickness').value = e;
+      document.getElementById('inWeldGap').value = f;
+      document.getElementById('inHeight').value = h;
+      setMode(mode);
+    }
+
+    function formatNumber(val, decimals = decimalPlaces) {
+      return val.toLocaleString('pt-BR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
+
+    function calculate() {
+      const dExt = parseFloat(document.getElementById('inDiameter').value) || 0;
+      const espessura = parseFloat(document.getElementById('inThickness').value) || 0;
+      const folga = parseFloat(document.getElementById('inWeldGap').value) || 0;
+      const altura = parseFloat(document.getElementById('inHeight').value) || 1000;
+
+      const reportBox = document.getElementById('reportBox');
+
+      if (dExt <= 0) {
+        document.getElementById('outLength').textContent = "---";
+        document.getElementById('outFormula').textContent = "Aguardando diâmetro maior que zero...";
+        document.getElementById('outAreaM2').textContent = "---";
+        document.getElementById('outAreaMm2').textContent = "---";
+        document.getElementById('outWeight').textContent = "---";
+        document.getElementById('cmpMedioVal').textContent = "---";
+        document.getElementById('cmpExternoVal').textContent = "---";
+        document.getElementById('cmpDiferencaVal').textContent = "---";
+        if (reportBox) {
+          reportBox.textContent = `══════════════════════════════════════════════
+📋 RELATÓRIO TÉCNICO DE CORTE - CALDEPRO BR
+Peça: Virola Cilíndrica Calandrada
+──────────────────────────────────────────────
+⚠️ DIGITE UM DIÂMETRO MAIOR QUE ZERO ACIMA
+O Relatório de Corte é atualizado instantaneamente
+a cada novo caractere ou parâmetro digitado.
+══════════════════════════════════════════════`;
+        }
+        return;
+      }
+
+      const dMedio = Math.max(1, dExt - espessura);
+      let dCalc = dExt;
+      let formulaStr = '';
+
+      if (currentMode === 'neutral') {
+        dCalc = dMedio;
+        formulaStr = `C = π × Dm = π × (${formatNumber(dExt)} - ${formatNumber(espessura)}) - Folga (${formatNumber(folga)})`;
+      } else {
+        dCalc = dExt;
+        formulaStr = `C = π × Dext = π × ${formatNumber(dExt)} - Folga (${formatNumber(folga)})`;
+      }
+
+      const comprimentoBruto = Math.PI * dCalc;
+      const comprimentoFinal = Math.max(0, comprimentoBruto - folga);
+
+      // Comparações de Fabricação (Externo vs Diâmetro Médio)
+      const compDext = Math.max(0, Math.PI * dExt - folga);
+      const compDm = Math.max(0, Math.PI * dMedio - folga);
+      const diferencaPerimetro = Math.max(0, Math.PI * espessura);
+
+      const areaMm2 = comprimentoFinal * altura;
+      const areaM2 = areaMm2 / 1000000;
+      const pesoKg = espessura > 0 ? (areaM2 * espessura * 7.85) : 0;
+
+      // Atualiza interface
+      document.getElementById('outLength').textContent = formatNumber(comprimentoFinal, 2);
+      document.getElementById('outFormula').textContent = formulaStr;
+      document.getElementById('outAreaM2').textContent = formatNumber(areaM2, 4);
+      document.getElementById('outAreaMm2').textContent = `${formatNumber(areaMm2, 0)} mm² (L: ${formatNumber(comprimentoFinal, 1)} × H: ${formatNumber(altura, 0)})`;
+      document.getElementById('outWeight').textContent = formatNumber(pesoKg, 2);
+
+      // Atualiza Card Comparativo
+      document.getElementById('cmpMedioVal').textContent = `${formatNumber(compDm, 2)} mm`;
+      document.getElementById('cmpExternoVal').textContent = `${formatNumber(compDext, 2)} mm`;
+      document.getElementById('cmpDiferencaVal').textContent = `+${formatNumber(diferencaPerimetro, 2)} mm`;
+
+      const boxAlerta = document.getElementById('boxDiferencaAlerta');
+      if (boxAlerta) {
+        boxAlerta.style.display = espessura > 0 ? 'block' : 'none';
+      }
+
+      // Atualiza o Campo do Relatório de Corte em Tempo Real
+      const modoDesc = currentMode === 'neutral' 
+        ? 'Diâmetro Médio / Linha Neutra (Dm = Dext - e) [RECOMENDADO]' 
+        : 'Diâmetro Externo (π × Dext) [AVALIAR SOBRA]';
+
+      const relatorioTexto = `╔════════════════════════════════════════════════════════════════╗
+║             CALDEPRO BR - RELATÓRIO TÉCNICO DE CORTE           ║
+║            MEMÓRIA DE CÁLCULO E ORDEM DE FABRICAÇÃO            ║
+╚════════════════════════════════════════════════════════════════╝
+• PEÇA / COMPONENTE: Virola Cilíndrica Calandrada
+• APLICAÇÃO:         Caldeiraria Pesada, Tanques e Vasos
+• NORMAS TÉCNICAS:   ABNT NBR 7821 / ASME Seção VIII Div. 1 / NR-13
+• STATUS:            Cálculo Validado (100% Offline)
+──────────────────────────────────────────────────────────────────
+1. PARÂMETROS NOMINAIS DE PROJETO:
+   • Diâmetro Externo (Dext):     ${formatNumber(dExt, 2)} mm
+   • Espessura da Chapa (e):      ${formatNumber(espessura, 2)} mm
+   • Folga de Solda / Raiz (f):   ${formatNumber(folga, 2)} mm
+   • Altura da Virola / Cota H:   ${formatNumber(altura, 0)} mm
+   • Material Base Padrão:        Aço Carbono ABNT 1020 / ASTM A-36
+   • Densidade Teórica:           7,85 kg/(m²·mm)
+   • Modo Selecionado:            ${modoDesc}
+──────────────────────────────────────────────────────────────────
+2. ANÁLISE COMPARATIVA DE CRITÉRIOS DE DESENVOLVIMENTO:
+   [A] DIÂMETRO MÉDIO / LINHA NEUTRA (Dm = Dext - e):
+       • Diâmetro Médio (Dm):     ${formatNumber(dMedio, 2)} mm
+       • Comprimento da Chapa (Cm):${formatNumber(compDm, 2)} mm  👉 [RECOMENDADO]
+       (Garante o diâmetro nominal exato após calandragem mecânica)
+
+   [B] DIÂMETRO EXTERNO DIRETO (Dext):
+       • Comprimento da Chapa (Cext): ${formatNumber(compDext, 2)} mm
+       (Fórmula básica π × Dext - gera dilatação na montagem)
+
+   [C] DIVERGÊNCIA / SOBRA DE PERÍMETRO (ΔC = π × e):
+       • Sobra se cortar por Dext:    +${formatNumber(diferencaPerimetro, 2)} mm de chapa
+       ⚠️ ALERTA CRÍTICO DE MONTAGEM:
+       ${espessura > 0 
+         ? `Cortar a chapa por Dext geraria uma SOBRA de cerca de ${formatNumber(diferencaPerimetro, 2)} mm no perímetro, inviabilizando o acoplamento perfeito com tampos torisféricos/elípticos e flanges. Para vasos e tanques, adote SEMPRE o Diâmetro Médio (Dm = ${formatNumber(dMedio, 2)} mm).`
+         : 'Chapa de espessura nominal zero ou desprezível. Perímetro direto de cálculo.'}
+──────────────────────────────────────────────────────────────────
+3. PLANO DE CORTE DEFINITIVO (COTAS PARA GUILHOTINA / PLASMA / LASER):
+   ⭐ COMPRIMENTO DE CORTE (L):   ${formatNumber(comprimentoFinal, 2)} mm
+   ⭐ LARGURA DE CORTE (H):       ${formatNumber(altura, 0)} mm
+   ⭐ ESPESSURA NOMINAL (e):      ${formatNumber(espessura, 2)} mm
+   • Dimensão da Chapa Plana:     ${formatNumber(comprimentoFinal, 2)} × ${formatNumber(altura, 0)} × ${formatNumber(espessura, 2)} mm
+   • Área de Chapa Utilizada:     ${formatNumber(areaM2, 4)} m² (${formatNumber(areaMm2, 0)} mm²)
+   • Peso Teórico da Virola:      ${formatNumber(pesoKg, 2)} kg
+──────────────────────────────────────────────────────────────────
+4. RECOMENDAÇÕES DE CALANDRAGEM & OFICINA:
+   [x] Sentido de conformação: Rolamento paralelo à Altura (${formatNumber(altura, 0)} mm).
+   [x] Preparação de chanfro em V/X antes da calandragem conforme EPS/WPS.
+   [x] Procedimento calandra: 1. Diâmetro Médio; 2. Externo; 3. Springback.
+   [x] Conferência de esquadro: Diagonais cruzadas (D1 = D2) antes de calandrar.
+   [x] Quebra prévia das pontas da chapa para evitar trecho plano na união.
+══════════════════════════════════════════════════════════════════
+RESPONSÁVEL TÉCNICO: CALDEPRO BR • ENGENHARIA DE FABRICAÇÃO
+══════════════════════════════════════════════════════════════════`;
+
+      if (reportBox) {
+        reportBox.textContent = relatorioTexto;
+      }
+
+      drawPlate(comprimentoFinal, altura, espessura);
+    }
+
+    function drawPlate(comp, alt, esp) {
+      const canvas = document.getElementById('plateCanvas');
+      const ctx = canvas.getContext('2d');
+
+      canvas.width = canvas.parentElement.clientWidth * window.devicePixelRatio;
+      canvas.height = 150 * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      const w = canvas.width / window.devicePixelRatio;
+      const h = 150;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const padX = 24;
+      const padY = 24;
+      const plateW = w - (padX * 2);
+      const plateH = h - (padY * 2);
+
+      // Chapa de aço (retângulo)
+      ctx.fillStyle = '#2C323D';
+      ctx.fillRect(padX, padY, plateW, plateH);
+
+      ctx.strokeStyle = '#FF6D00';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(padX, padY, plateW, plateH);
+
+      // Linha tracejada do sentido de rolamento
+      ctx.setLineDash([8, 6]);
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.6)';
+      ctx.beginPath();
+      ctx.moveTo(padX, padY + plateH / 2);
+      ctx.lineTo(padX + plateW, padY + plateH / 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Textos de cotação
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Comprimento de Corte: ${formatNumber(comp, 2)} mm`, w / 2, padY - 7);
+
+      ctx.fillStyle = '#9AA5B4';
+      ctx.font = '11px sans-serif';
+      ctx.fillText(`⟲ Sentido de Calandragem ⟲`, w / 2, padY + (plateH / 2) - 4);
+      ctx.fillText(`Altura: ${formatNumber(alt, 0)} mm | Espessura: ${formatNumber(esp, 1)} mm`, w / 2, padY + plateH + 16);
+    }
+
+    function copyResults() {
+      const reportBox = document.getElementById('reportBox');
+      const text = reportBox ? reportBox.textContent : document.getElementById('outLength').textContent;
+
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("Relatório copiado para a área de transferência!");
+      });
+    }
+
+    function downloadReport() {
+      const reportBox = document.getElementById('reportBox');
+      const text = reportBox ? reportBox.textContent : document.getElementById('outLength').textContent;
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Relatorio_Corte_CaldeProBR_${Date.now()}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast("Download do relatório TXT iniciado!");
+    }
+
+    function showToast(msg = "Copiado para a área de transferência!") {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function setDecimals(d) {
+      decimalPlaces = d;
+      calculate();
+    }
+
+    // Atualização reativa imediata a cada caractere, tecla, clique ou colagem
+    ['inDiameter', 'inThickness', 'inWeldGap', 'inHeight'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        ['input', 'keyup', 'change', 'paste'].forEach(evt => {
+          el.addEventListener(evt, calculate);
+        });
+      }
+    });
+
+    window.addEventListener('resize', calculate);
+    calculate();
+  </script>
+</body>
+</html>
