@@ -1,0 +1,14 @@
+# Gradle & Build caches
+.gradle/
+build/
+app/build/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+local.properties
+
+# Logs & temp
+*.log
+.DS_Store
+Thumbs.db

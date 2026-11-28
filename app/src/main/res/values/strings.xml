@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">CaldePro BR</string>
+    <string name="app_subtitle">Cálculos Industriais de Caldeiraria</string>
+    <string name="offline_badge">100% Offline</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paleta Industrial CaldePro BR: Aço Carbono, Grafite, Laranja Solda, Âmbar -->
+    <color name="industrial_orange">#FF6D00</color>
+    <color name="industrial_orange_dark">#E65100</color>
+    <color name="industrial_yellow">#FFD600</color>
+    <color name="steel_dark">#121417</color>
+    <color name="steel_surface">#1E2228</color>
+    <color name="steel_card">#282D35</color>
+    <color name="steel_border">#3B424D</color>
+    <color name="steel_text_primary">#F0F3F6</color>
+    <color name="steel_text_secondary">#9DA7B3</color>
+    <color name="weld_cyan">#00E5FF</color>
+    <color name="success_green">#00E676</color>
+</resources>
