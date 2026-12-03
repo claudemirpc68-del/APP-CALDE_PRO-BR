@@ -38,12 +38,13 @@ import com.caldepro.br.ui.theme.*
 fun CylinderScreen(navController: NavController) {
     val context = LocalContext.current
 
-    // Estados dos campos de entrada (Valores Reais de Calandra)
-    var diametroText by remember { mutableStateOf("3500") }
-    var espessuraText by remember { mutableStateOf("12.5") }
-    var folgaSoldaText by remember { mutableStateOf("0") }
-    var alturaText by remember { mutableStateOf("2000") }
+    // Estados dos campos de entrada (iniciam limpos para digitação direta)
+    var diametroText by remember { mutableStateOf("") }
+    var espessuraText by remember { mutableStateOf("") }
+    var folgaSoldaText by remember { mutableStateOf("") }
+    var alturaText by remember { mutableStateOf("") }
     var selectedMode by remember { mutableStateOf(CalculationMode.NEUTRAL_AXIS) }
+    var selectedType by remember { mutableStateOf("vaso") }
     var showDetails by remember { mutableStateOf(false) }
 
     // Parse numérico com suporte a vírgula e ponto
@@ -200,44 +201,38 @@ fun CylinderScreen(navController: NavController) {
                 }
             }
 
-            // Predefinições Rápidas
+            // Seleção de Tipo de Peça e Limpeza
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedButton(
-                        onClick = {
-                            diametroText = "3500"
-                            espessuraText = "12.5"
-                            folgaSoldaText = "0"
-                            alturaText = "2000"
-                            selectedMode = CalculationMode.NEUTRAL_AXIS
-                        },
+                        onClick = { selectedType = "vaso" },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = WeldCyan),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = if (selectedType == "vaso") WeldCyan.copy(alpha = 0.15f) else Color.Transparent,
+                            contentColor = WeldCyan
+                        ),
                         border = androidx.compose.foundation.BorderStroke(1.dp, WeldCyan)
                     ) {
-                        Text(text = "Vaso 3500", fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        Text(text = "Vaso", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
 
                     OutlinedButton(
-                        onClick = {
-                            diametroText = "1200"
-                            espessuraText = "9.53"
-                            folgaSoldaText = "0"
-                            alturaText = "2000"
-                            selectedMode = CalculationMode.NEUTRAL_AXIS
-                        },
+                        onClick = { selectedType = "duto" },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = IndustrialAmber),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = if (selectedType == "duto") IndustrialAmber.copy(alpha = 0.15f) else Color.Transparent,
+                            contentColor = IndustrialAmber
+                        ),
                         border = androidx.compose.foundation.BorderStroke(1.dp, IndustrialAmber)
                     ) {
-                        Text(text = "Duto 1200", fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        Text(text = "Duto", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
 
                     OutlinedButton(
@@ -253,7 +248,7 @@ fun CylinderScreen(navController: NavController) {
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFF5252)),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFF5252))
                     ) {
-                        Text(text = "Limpar", fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        Text(text = "Limpar", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
                 }
             }
@@ -542,8 +537,8 @@ fun CylinderScreen(navController: NavController) {
 ║             CALDEPRO BR - RELATÓRIO TÉCNICO DE CORTE           ║
 ║            MEMÓRIA DE CÁLCULO E ORDEM DE FABRICAÇÃO            ║
 ╚════════════════════════════════════════════════════════════════╝
-• PEÇA / COMPONENTE: Virola Cilíndrica Calandrada
-• APLICAÇÃO:         Caldeiraria Pesada, Tanques e Vasos
+• PEÇA / COMPONENTE: ${if (selectedType == "vaso") "Virola de Vaso / Tanque" else "Virola de Duto / Tubulação"}
+• APLICAÇÃO:         ${if (selectedType == "vaso") "Vasos de Pressão e Tanques" else "Dutos e Tubulações Industriais"}
 • NORMAS TÉCNICAS:   ABNT NBR 7821 / ASME Seção VIII Div. 1 / NR-13
 • STATUS:            Cálculo Validado (100% Offline)
 ──────────────────────────────────────────────────────────────────

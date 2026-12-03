@@ -536,10 +536,10 @@
           </div>
         </div>
 
-        <!-- Predefinições Rápidas -->
+        <!-- Tipo de Peça e Limpeza -->
         <div class="preset-btns">
-          <button class="btn-preset cyan" onclick="loadExample(3500, 12.5, 0, 2000, 'neutral')">Vaso 3500</button>
-          <button class="btn-preset" onclick="loadExample(1200, 9.53, 0, 2000, 'neutral')">Duto 1200</button>
+          <button class="btn-preset cyan" id="btnTypeVaso" style="background:rgba(0,229,255,0.15);" onclick="selectPieceType('vaso')">Vaso</button>
+          <button class="btn-preset" id="btnTypeDuto" onclick="selectPieceType('duto')">Duto</button>
           <button class="btn-preset" style="border-color:#FF5252; color:#FF5252; flex:0.8;" onclick="clearInputs()">Limpar</button>
         </div>
 
@@ -548,7 +548,7 @@
           <div class="input-group" style="margin-bottom:0;">
             <label class="input-label">Diâmetro Ext. (mm)</label>
             <div class="input-wrapper">
-              <input type="text" inputmode="decimal" autocomplete="off" id="inDiameter" class="input-field" value="3500" oninput="calculate()">
+              <input type="text" inputmode="decimal" autocomplete="off" id="inDiameter" class="input-field" value="" placeholder="Ex: 3500" oninput="calculate()">
               <span class="input-unit">mm</span>
             </div>
           </div>
@@ -556,7 +556,7 @@
           <div class="input-group" style="margin-bottom:0;">
             <label class="input-label">Altura Virola (mm)</label>
             <div class="input-wrapper">
-              <input type="text" inputmode="decimal" autocomplete="off" id="inHeight" class="input-field" value="2000" oninput="calculate()">
+              <input type="text" inputmode="decimal" autocomplete="off" id="inHeight" class="input-field" value="" placeholder="Ex: 2000" oninput="calculate()">
               <span class="input-unit">mm</span>
             </div>
           </div>
@@ -566,7 +566,7 @@
           <div class="input-group" style="margin-bottom:0;">
             <label class="input-label">Espessura (mm)</label>
             <div class="input-wrapper">
-              <input type="text" inputmode="decimal" autocomplete="off" id="inThickness" class="input-field" value="12,5" oninput="calculate()">
+              <input type="text" inputmode="decimal" autocomplete="off" id="inThickness" class="input-field" value="" placeholder="Ex: 12,5" oninput="calculate()">
               <span class="input-unit">mm</span>
             </div>
           </div>
@@ -574,7 +574,7 @@
           <div class="input-group" style="margin-bottom:0;">
             <label class="input-label">Folga Solda (mm)</label>
             <div class="input-wrapper">
-              <input type="text" inputmode="decimal" autocomplete="off" id="inWeldGap" class="input-field" value="0" oninput="calculate()">
+              <input type="text" inputmode="decimal" autocomplete="off" id="inWeldGap" class="input-field" value="" placeholder="0" oninput="calculate()">
               <span class="input-unit">mm</span>
             </div>
           </div>
@@ -716,6 +716,7 @@
 
   <script>
     let currentMode = 'neutral';
+    let pieceType = 'vaso';
     let decimalPlaces = 2;
 
     function goToHome() {
@@ -782,12 +783,16 @@
       return Number.isFinite(n) ? n : 0;
     }
 
-    function loadExample(d, e, f, h, mode) {
-      document.getElementById('inDiameter').value = String(d).replace('.', ',');
-      document.getElementById('inThickness').value = String(e).replace('.', ',');
-      document.getElementById('inWeldGap').value = String(f).replace('.', ',');
-      document.getElementById('inHeight').value = String(h).replace('.', ',');
-      setMode(mode);
+    function selectPieceType(type) {
+      pieceType = type;
+      const btnVaso = document.getElementById('btnTypeVaso');
+      const btnDuto = document.getElementById('btnTypeDuto');
+      if (btnVaso && btnDuto) {
+        btnVaso.style.background = type === 'vaso' ? 'rgba(0,229,255,0.15)' : 'transparent';
+        btnVaso.classList.toggle('cyan', type === 'vaso');
+        btnDuto.style.background = type === 'duto' ? 'rgba(255,179,0,0.15)' : 'transparent';
+      }
+      calculate();
     }
 
     function clearInputs() {
@@ -899,12 +904,14 @@ a cada novo caractere ou parâmetro digitado.
         ? 'Diâmetro Médio / Linha Neutra (Dm = Dext - e) [RECOMENDADO]' 
         : 'Diâmetro Externo (π × Dext) [AVALIAR SOBRA]';
 
+      const pieceLabel = pieceType === 'vaso' ? 'Virola de Vaso / Tanque' : 'Virola de Duto / Tubulação';
+
       const relatorioTexto = `╔════════════════════════════════════════════════════════════════╗
 ║             CALDEPRO BR - RELATÓRIO TÉCNICO DE CORTE           ║
 ║            MEMÓRIA DE CÁLCULO E ORDEM DE FABRICAÇÃO            ║
 ╚════════════════════════════════════════════════════════════════╝
-• PEÇA / COMPONENTE: Virola Cilíndrica Calandrada
-• APLICAÇÃO:         Caldeiraria Pesada, Tanques e Vasos
+• PEÇA / COMPONENTE: ${pieceLabel}
+• APLICAÇÃO:         ${pieceType === 'vaso' ? 'Vasos de Pressão e Tanques' : 'Dutos e Tubulações Industriais'}
 • NORMAS TÉCNICAS:   ABNT NBR 7821 / ASME Seção VIII Div. 1 / NR-13
 • STATUS:            Cálculo Validado (100% Offline)
 ──────────────────────────────────────────────────────────────────
