@@ -48,9 +48,9 @@ fun CylinderScreen(navController: NavController) {
 
     // Parse numérico com suporte a vírgula e ponto
     val diametroVal = diametroText.replace(',', '.').toDoubleOrNull() ?: 0.0
-    val espessuraVal = espessuraText.replace(',', '.').toDoubleOrNull() ?: 0.0
-    val folgaVal = folgaSoldaText.replace(',', '.').toDoubleOrNull() ?: 0.0
-    val alturaVal = alturaText.replace(',', '.').toDoubleOrNull() ?: 1000.0
+    val espessuraVal = (espessuraText.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
+    val folgaVal = (folgaSoldaText.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
+    val alturaVal = (alturaText.replace(',', '.').toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
 
     // Cálculo em tempo real através do CaldeirariaEngine
     val calculationResult = remember(diametroVal, espessuraVal, folgaVal, alturaVal, selectedMode) {
@@ -106,9 +106,9 @@ fun CylinderScreen(navController: NavController) {
                     IconButton(
                         onClick = {
                             diametroText = ""
-                            espessuraText = "0"
-                            folgaSoldaText = "0"
-                            alturaText = "1000"
+                            espessuraText = ""
+                            folgaSoldaText = ""
+                            alturaText = ""
                         }
                     ) {
                         Icon(
@@ -348,15 +348,19 @@ fun CylinderScreen(navController: NavController) {
                 item {
                     ResultHighlightCard(
                         label = "Área da Chapa",
-                        value = "$formattedAreaM2 m²",
-                        unit = "($formattedAreaMm2 mm²)",
+                        value = if (alturaVal > 0.0) "$formattedAreaM2 m²" else "---",
+                        unit = if (alturaVal > 0.0) "($formattedAreaMm2 mm²)" else "",
                         highlight = false,
-                        formulaNote = "Área = Comprimento (${formattedComprimento} mm) × Altura (${CaldeirariaEngine.formatNumber(alturaVal, 0)} mm)"
+                        formulaNote = if (alturaVal > 0.0) {
+                            "Área = Comprimento (${formattedComprimento} mm) × Altura (${CaldeirariaEngine.formatNumber(alturaVal, 0)} mm)"
+                        } else {
+                            "Informe a altura > 0 para calcular área e peso"
+                        }
                     )
                 }
 
-                // 3. Peso Estimado (Aço Carbono) se houver espessura
-                if (espessuraVal > 0.0) {
+                // 3. Peso Estimado (Aço Carbono) se houver espessura e altura
+                if (espessuraVal > 0.0 && alturaVal > 0.0) {
                     item {
                         ResultHighlightCard(
                             label = "Peso Estimado (Aço Carbono)",

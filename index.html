@@ -541,6 +541,7 @@
           <button class="btn-preset cyan" onclick="loadExample(3500, 12.5, 0, 2000, 'neutral')">Vaso 3500</button>
           <button class="btn-preset" onclick="loadExample(600, 6.35, 2.0, 1500, 'neutral')">Calandra 600</button>
           <button class="btn-preset" onclick="loadExample(1200, 9.53, 0, 2000, 'neutral')">Duto 1200</button>
+          <button class="btn-preset" style="border-color:#FF5252; color:#FF5252; flex:0.75;" onclick="clearInputs()">Limpar</button>
         </div>
 
         <!-- Inputs -->
@@ -548,7 +549,7 @@
           <div class="input-group" style="margin-bottom:0;">
             <label class="input-label">Diâmetro Ext. (mm)</label>
             <div class="input-wrapper">
-              <input type="number" id="inDiameter" class="input-field" value="3500" step="any" oninput="calculate()">
+              <input type="text" inputmode="decimal" autocomplete="off" id="inDiameter" class="input-field" value="3500" oninput="calculate()">
               <span class="input-unit">mm</span>
             </div>
           </div>
@@ -556,7 +557,7 @@
           <div class="input-group" style="margin-bottom:0;">
             <label class="input-label">Altura Virola (mm)</label>
             <div class="input-wrapper">
-              <input type="number" id="inHeight" class="input-field" value="2000" step="any" oninput="calculate()">
+              <input type="text" inputmode="decimal" autocomplete="off" id="inHeight" class="input-field" value="2000" oninput="calculate()">
               <span class="input-unit">mm</span>
             </div>
           </div>
@@ -566,7 +567,7 @@
           <div class="input-group" style="margin-bottom:0;">
             <label class="input-label">Espessura (mm)</label>
             <div class="input-wrapper">
-              <input type="number" id="inThickness" class="input-field" value="12.5" step="any" oninput="calculate()">
+              <input type="text" inputmode="decimal" autocomplete="off" id="inThickness" class="input-field" value="12,5" oninput="calculate()">
               <span class="input-unit">mm</span>
             </div>
           </div>
@@ -574,7 +575,7 @@
           <div class="input-group" style="margin-bottom:0;">
             <label class="input-label">Folga Solda (mm)</label>
             <div class="input-wrapper">
-              <input type="number" id="inWeldGap" class="input-field" value="0" step="any" oninput="calculate()">
+              <input type="text" inputmode="decimal" autocomplete="off" id="inWeldGap" class="input-field" value="0" oninput="calculate()">
               <span class="input-unit">mm</span>
             </div>
           </div>
@@ -614,11 +615,11 @@
         <!-- Comparativo Compacto: Dm vs Dext -->
         <div class="card-box" style="border: 1px solid var(--amber); background: #161A22; padding: 10px 12px;">
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
-            <div>
+            <div id="cmpMedioBox" style="padding:6px 8px; border-radius:8px; border:1px solid var(--green); background:rgba(0,230,118,0.08);">
               <div style="font-size:10px; color:var(--text-sec); font-weight:700;">DIÂM. MÉDIO (Dm)</div>
               <div style="font-size:14px; font-weight:900; color:var(--green);" id="cmpMedioVal">10.956,30 mm</div>
             </div>
-            <div>
+            <div id="cmpExternoBox" style="padding:6px 8px; border-radius:8px; border:1px solid transparent;">
               <div style="font-size:10px; color:var(--text-sec); font-weight:700;">DIÂM. EXTERNO (Dext)</div>
               <div style="font-size:14px; font-weight:900; color:#fff;" id="cmpExternoVal">10.995,57 mm</div>
             </div>
@@ -734,6 +735,7 @@
         document.getElementById('headerTitle').textContent = 'Desenvolvimento de Cilindro';
         document.getElementById('headerSub').textContent = 'Módulo 1 • Virola & Calandragem';
         calculate();
+        requestAnimationFrame(calculate);
       }
     }
 
@@ -774,25 +776,60 @@
       calculate();
     }
 
+    function parsePtNumber(val) {
+      const cleaned = String(val || '').trim().replace(',', '.');
+      if (!cleaned) return 0;
+      const n = parseFloat(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    }
+
     function loadExample(d, e, f, h, mode) {
-      document.getElementById('inDiameter').value = d;
-      document.getElementById('inThickness').value = e;
-      document.getElementById('inWeldGap').value = f;
-      document.getElementById('inHeight').value = h;
+      document.getElementById('inDiameter').value = String(d).replace('.', ',');
+      document.getElementById('inThickness').value = String(e).replace('.', ',');
+      document.getElementById('inWeldGap').value = String(f).replace('.', ',');
+      document.getElementById('inHeight').value = String(h).replace('.', ',');
       setMode(mode);
+    }
+
+    function clearInputs() {
+      document.getElementById('inDiameter').value = '';
+      document.getElementById('inThickness').value = '';
+      document.getElementById('inWeldGap').value = '';
+      document.getElementById('inHeight').value = '';
+      calculate();
+      document.getElementById('inDiameter').focus();
     }
 
     function formatNumber(val, decimals = decimalPlaces) {
       return val.toLocaleString('pt-BR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
     }
 
+    function updateModeHighlight() {
+      const boxMedio = document.getElementById('cmpMedioBox');
+      const boxExterno = document.getElementById('cmpExternoBox');
+      if (!boxMedio || !boxExterno) return;
+      if (currentMode === 'neutral') {
+        boxMedio.style.borderColor = 'var(--green)';
+        boxMedio.style.background = 'rgba(0,230,118,0.08)';
+        boxExterno.style.borderColor = 'transparent';
+        boxExterno.style.background = 'transparent';
+      } else {
+        boxMedio.style.borderColor = 'transparent';
+        boxMedio.style.background = 'transparent';
+        boxExterno.style.borderColor = 'var(--cyan)';
+        boxExterno.style.background = 'rgba(0,229,255,0.08)';
+      }
+    }
+
     function calculate() {
-      const dExt = parseFloat(document.getElementById('inDiameter').value) || 0;
-      const espessura = parseFloat(document.getElementById('inThickness').value) || 0;
-      const folga = parseFloat(document.getElementById('inWeldGap').value) || 0;
-      const altura = parseFloat(document.getElementById('inHeight').value) || 1000;
+      const dExt = parsePtNumber(document.getElementById('inDiameter').value);
+      const espessura = Math.max(0, parsePtNumber(document.getElementById('inThickness').value));
+      const folga = Math.max(0, parsePtNumber(document.getElementById('inWeldGap').value));
+      const altura = Math.max(0, parsePtNumber(document.getElementById('inHeight').value));
 
       const reportBox = document.getElementById('reportBox');
+      const boxAlerta = document.getElementById('boxDiferencaAlerta');
+      updateModeHighlight();
 
       if (dExt <= 0) {
         document.getElementById('outLength').textContent = "---";
@@ -803,6 +840,7 @@
         document.getElementById('cmpMedioVal').textContent = "---";
         document.getElementById('cmpExternoVal').textContent = "---";
         document.getElementById('cmpDiferencaVal').textContent = "---";
+        if (boxAlerta) boxAlerta.style.display = 'none';
         if (reportBox) {
           reportBox.textContent = `══════════════════════════════════════════════
 📋 RELATÓRIO TÉCNICO DE CORTE - CALDEPRO BR
@@ -813,6 +851,7 @@ O Relatório de Corte é atualizado instantaneamente
 a cada novo caractere ou parâmetro digitado.
 ══════════════════════════════════════════════`;
         }
+        drawPlate(0, 0, 0, true);
         return;
       }
 
@@ -836,23 +875,22 @@ a cada novo caractere ou parâmetro digitado.
       const compDm = Math.max(0, Math.PI * dMedio - folga);
       const diferencaPerimetro = Math.max(0, Math.PI * espessura);
 
-      const areaMm2 = comprimentoFinal * altura;
+      const areaMm2 = altura > 0 ? (comprimentoFinal * altura) : 0;
       const areaM2 = areaMm2 / 1000000;
-      const pesoKg = espessura > 0 ? (areaM2 * espessura * 7.85) : 0;
+      const pesoKg = (espessura > 0 && altura > 0) ? (areaM2 * espessura * 7.85) : 0;
 
       // Atualiza interface
       document.getElementById('outLength').textContent = formatNumber(comprimentoFinal, 2);
       document.getElementById('outFormula').textContent = formulaStr;
-      document.getElementById('outAreaM2').textContent = formatNumber(areaM2, 4);
-      document.getElementById('outAreaMm2').textContent = `${formatNumber(areaMm2, 0)} mm²`;
-      document.getElementById('outWeight').textContent = formatNumber(pesoKg, 2);
+      document.getElementById('outAreaM2').textContent = altura > 0 ? formatNumber(areaM2, 4) : "---";
+      document.getElementById('outAreaMm2').textContent = altura > 0 ? `${formatNumber(areaMm2, 0)} mm²` : "Informe altura > 0";
+      document.getElementById('outWeight').textContent = (altura > 0 && espessura > 0) ? formatNumber(pesoKg, 2) : (altura > 0 ? "0,00" : "---");
 
       // Atualiza Card Comparativo
       document.getElementById('cmpMedioVal').textContent = `${formatNumber(compDm, 2)} mm`;
       document.getElementById('cmpExternoVal').textContent = `${formatNumber(compDext, 2)} mm`;
       document.getElementById('cmpDiferencaVal').textContent = `+${formatNumber(diferencaPerimetro, 2)} mm`;
 
-      const boxAlerta = document.getElementById('boxDiferencaAlerta');
       if (boxAlerta) {
         boxAlerta.style.display = espessura > 0 ? 'flex' : 'none';
       }
@@ -919,26 +957,39 @@ RESPONSÁVEL TÉCNICO: CALDEPRO BR • ENGENHARIA DE FABRICAÇÃO
         reportBox.textContent = relatorioTexto;
       }
 
-      drawPlate(comprimentoFinal, altura, espessura);
+      drawPlate(comprimentoFinal, altura, espessura, false);
     }
 
-    function drawPlate(comp, alt, esp) {
+    function drawPlate(comp, alt, esp, isEmpty = false) {
       const canvas = document.getElementById('plateCanvas');
+      if (!canvas) return;
       const ctx = canvas.getContext('2d');
-
-      canvas.width = canvas.parentElement.clientWidth * window.devicePixelRatio;
-      canvas.height = 150 * window.devicePixelRatio;
-      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
-
-      const w = canvas.width / window.devicePixelRatio;
+      const dpr = window.devicePixelRatio || 1;
+      const w = (canvas.parentElement && canvas.parentElement.clientWidth > 0) ? canvas.parentElement.clientWidth : 320;
       const h = 150;
 
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
       const padX = 24;
       const padY = 24;
-      const plateW = w - (padX * 2);
+      const plateW = Math.max(40, w - (padX * 2));
       const plateH = h - (padY * 2);
+
+      if (isEmpty) {
+        ctx.fillStyle = '#191D24';
+        ctx.fillRect(padX, padY, plateW, plateH);
+        ctx.strokeStyle = '#343B47';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(padX, padY, plateW, plateH);
+        ctx.fillStyle = '#9AA5B4';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Informe um Diâmetro > 0 para visualizar a chapa', w / 2, h / 2 + 4);
+        return;
+      }
 
       // Chapa de aço (retângulo)
       ctx.fillStyle = '#2C323D';
@@ -966,10 +1017,11 @@ RESPONSÁVEL TÉCNICO: CALDEPRO BR • ENGENHARIA DE FABRICAÇÃO
       ctx.fillStyle = '#9AA5B4';
       ctx.font = '11px sans-serif';
       ctx.fillText(`⟲ Sentido de Calandragem ⟲`, w / 2, padY + (plateH / 2) - 4);
-      ctx.fillText(`Altura: ${formatNumber(alt, 0)} mm | Espessura: ${formatNumber(esp, 1)} mm`, w / 2, padY + plateH + 16);
+      ctx.fillText(`Altura: ${alt > 0 ? formatNumber(alt, 0) + ' mm' : '---'} | Espessura: ${formatNumber(esp, 2)} mm`, w / 2, padY + plateH + 16);
     }
 
     function copyResults() {
+      calculate();
       const reportBox = document.getElementById('reportBox');
       const text = reportBox ? reportBox.textContent : document.getElementById('outLength').textContent;
 
@@ -979,6 +1031,7 @@ RESPONSÁVEL TÉCNICO: CALDEPRO BR • ENGENHARIA DE FABRICAÇÃO
     }
 
     function downloadReport() {
+      calculate();
       const reportBox = document.getElementById('reportBox');
       const text = reportBox ? reportBox.textContent : document.getElementById('outLength').textContent;
       const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
@@ -1003,11 +1056,11 @@ RESPONSÁVEL TÉCNICO: CALDEPRO BR • ENGENHARIA DE FABRICAÇÃO
       calculate();
     }
 
-    // Atualização reativa imediata a cada caractere, tecla, clique ou colagem
+    // Atualização reativa imediata a cada caractere, tecla, clique, perda de foco ou colagem
     ['inDiameter', 'inThickness', 'inWeldGap', 'inHeight'].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
-        ['input', 'keyup', 'change', 'paste'].forEach(evt => {
+        ['input', 'keyup', 'change', 'blur', 'paste'].forEach(evt => {
           el.addEventListener(evt, calculate);
         });
       }
