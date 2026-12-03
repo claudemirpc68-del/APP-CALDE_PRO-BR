@@ -532,58 +532,60 @@ fun CylinderScreen(navController: NavController) {
                     val compExternoFmt = CaldeirariaEngine.formatNumber(calculationResult.comprimentoDiametroExterno, 2)
                     val diferencaFmt = CaldeirariaEngine.formatNumber(calculationResult.diferencaPerimetroSobra, 2)
 
+                    val pieceLabel = if (selectedType == "vaso") "Virola de Vaso / Tanque" else "Virola de Duto / Tubulação"
+                    val normaRef = if (selectedType == "vaso") {
+                        "Conforme projeto (NR-13 / ASME VIII Div.1 / API 650/620)"
+                    } else {
+                        "Conforme desenho e norma aplicável ao duto/tubulação"
+                    }
+
                     val relatorioTexto = """
 ╔════════════════════════════════════════════════════════════════╗
 ║             CALDEPRO BR - RELATÓRIO TÉCNICO DE CORTE           ║
-║            MEMÓRIA DE CÁLCULO E ORDEM DE FABRICAÇÃO            ║
+║           MEMÓRIA GEOMÉTRICA DE DESENVOLVIMENTO DE CHAPA       ║
 ╚════════════════════════════════════════════════════════════════╝
-• PEÇA / COMPONENTE: ${if (selectedType == "vaso") "Virola de Vaso / Tanque" else "Virola de Duto / Tubulação"}
-• APLICAÇÃO:         ${if (selectedType == "vaso") "Vasos de Pressão e Tanques" else "Dutos e Tubulações Industriais"}
-• NORMAS TÉCNICAS:   ABNT NBR 7821 / ASME Seção VIII Div. 1 / NR-13
-• STATUS:            Cálculo Validado (100% Offline)
+• PEÇA / COMPONENTE: $pieceLabel
+• REFERÊNCIA NORMA:  $normaRef
+• ESCOPO DO CÁLCULO: Planificação geométrica (não substitui projeto)
 ──────────────────────────────────────────────────────────────────
-1. PARÂMETROS NOMINAIS DE PROJETO:
-   • Diâmetro Externo (Dext):     ${CaldeirariaEngine.formatNumber(diametroVal, 2)} mm
-   • Espessura da Chapa (e):      ${CaldeirariaEngine.formatNumber(espessuraVal, 2)} mm
-   • Folga de Solda / Raiz (f):   ${CaldeirariaEngine.formatNumber(folgaVal, 2)} mm
-   • Altura da Virola / Cota H:   ${CaldeirariaEngine.formatNumber(alturaVal, 0)} mm
-   • Material Base Padrão:        Aço Carbono ABNT 1020 / ASTM A-36
-   • Densidade Teórica:           7,85 kg/(m²·mm)
-   • Modo Selecionado:            ${selectedMode.title}
+1. PARÂMETROS INFORMADOS:
+   • Diâmetro Externo (Dext):     ${CaldeirariaEngine.formatNumber(diametroVal, 2)} mm  (confirmar se não é Dint)
+   • Espessura da Chapa (e):      ${CaldeirariaEngine.formatNumber(espessuraVal, 2)} mm  (conferir espessura real)
+   • Desconto Folga/Raiz (f):     ${CaldeirariaEngine.formatNumber(folgaVal, 2)} mm  (validar na EPS/WPS)
+   • Altura da Virola / Cota H:   ${if (alturaVal > 0.0) CaldeirariaEngine.formatNumber(alturaVal, 0) + " mm" else "Não informada"}
+   • Material de Referência:      Aço Carbono (densidade 7,85 kg/m²·mm)
+   • Critério Selecionado:        ${selectedMode.title}
 ──────────────────────────────────────────────────────────────────
-2. ANÁLISE COMPARATIVA DE CRITÉRIOS DE DESENVOLVIMENTO:
+2. COMPARATIVO DE DESENVOLVIMENTO (Dm vs Dext):
    [A] DIÂMETRO MÉDIO / LINHA NEUTRA (Dm = Dext - e):
        • Diâmetro Médio (Dm):     ${CaldeirariaEngine.formatNumber(calculationResult.diametroMedio, 2)} mm
-       • Comprimento da Chapa (Cm):$compMedioFmt mm  👉 [RECOMENDADO]
-       (Garante o diâmetro nominal exato após calandragem mecânica)
+       • Comprimento Teórico (Cm):$compMedioFmt mm  👉 [USUAL EM CALANDRAGEM]
 
    [B] DIÂMETRO EXTERNO DIRETO (Dext):
-       • Comprimento da Chapa (Cext): $compExternoFmt mm
-       (Fórmula básica π × Dext - gera dilatação na montagem)
+       • Comprimento (Cext):      $compExternoFmt mm
 
-   [C] DIVERGÊNCIA / SOBRA DE PERÍMETRO (ΔC = π × e):
-       • Sobra se cortar por Dext:    +$diferencaFmt mm de chapa
-       ⚠️ ALERTA CRÍTICO DE MONTAGEM:
+   [C] DIVERGÊNCIA GEOMÉTRICA (ΔC = π × e):
+       • Diferença Dext - Dm:     +$diferencaFmt mm
        ${if (espessuraVal > 0.0) 
-         "Cortar a chapa por Dext geraria uma SOBRA de cerca de $diferencaFmt mm no perímetro, inviabilizando o acoplamento perfeito com tampos torisféricos/elípticos e flanges. Para vasos e tanques, adote SEMPRE o Diâmetro Médio (Dm = ${CaldeirariaEngine.formatNumber(calculationResult.diametroMedio, 2)} mm)."
-         else "Chapa de espessura nominal zero ou desprezível. Perímetro direto de cálculo."}
+         "⚠️ Cortar por Dext gera +$diferencaFmt mm de perímetro em relação à linha neutra (Dm = ${CaldeirariaEngine.formatNumber(calculationResult.diametroMedio, 2)} mm)."
+         else "Espessura zero/não informada: perímetro calculado direto por Dext."}
 ──────────────────────────────────────────────────────────────────
-3. PLANO DE CORTE DEFINITIVO (COTAS PARA GUILHOTINA / PLASMA / LASER):
-   ⭐ COMPRIMENTO DE CORTE (L):   $formattedComprimento mm
-   ⭐ LARGURA DE CORTE (H):       ${CaldeirariaEngine.formatNumber(alturaVal, 0)} mm
+3. COTA TEÓRICA DE CORTE (SEM SOBREMETAL DE AJUSTE):
+   ⭐ COMPRIMENTO TEÓRICO (L):   $formattedComprimento mm
+   ⭐ LARGURA / ALTURA (H):       ${if (alturaVal > 0.0) CaldeirariaEngine.formatNumber(alturaVal, 0) + " mm" else "---"}
    ⭐ ESPESSURA NOMINAL (e):      ${CaldeirariaEngine.formatNumber(espessuraVal, 2)} mm
-   • Dimensão da Chapa Plana:     $formattedComprimento × ${CaldeirariaEngine.formatNumber(alturaVal, 0)} × ${CaldeirariaEngine.formatNumber(espessuraVal, 2)} mm
-   • Área de Chapa Utilizada:     $formattedAreaM2 m² ($formattedAreaMm2 mm²)
-   • Peso Teórico da Virola:      $formattedPeso kg
+   • Área Teórica da Chapa:       ${if (alturaVal > 0.0) "$formattedAreaM2 m² ($formattedAreaMm2 mm²)" else "Informe altura > 0"}
+   • Massa Teórica Estimada:      ${if (alturaVal > 0.0 && espessuraVal > 0.0) "$formattedPeso kg" else "---"}
+   • Sobremetal / Springback:     Não incluído (definir com a calandra)
 ──────────────────────────────────────────────────────────────────
-4. RECOMENDAÇÕES DE CALANDRAGEM & OFICINA:
-   [x] Sentido de conformação: Rolamento paralelo à Altura (${CaldeirariaEngine.formatNumber(alturaVal, 0)} mm).
-   [x] Preparação de chanfro em V/X antes da calandragem conforme EPS/WPS.
-   [x] Procedimento calandra: 1. Diâmetro Médio; 2. Externo; 3. Springback.
-   [x] Conferência de esquadro: Diagonais cruzadas (D1 = D2) antes de calandrar.
-   [x] Quebra prévia das pontas da chapa para evitar trecho plano na união.
+4. CHECKLIST ANTES DE CORTAR E CALANDRAR:
+   [ ] Confirmar no desenho se a cota ${CaldeirariaEngine.formatNumber(diametroVal, 2)} mm é Dext ou Dint.
+   [ ] Validar desconto de folga (${CaldeirariaEngine.formatNumber(folgaVal, 2)} mm) e tipo de junta (topo/V/X) na EPS/WPS.
+   [ ] Conferir tolerância da espessura real da chapa e ovalização exigida.
+   [ ] Avaliar sobremetal de ajuste / retorno elástico (springback) na calandra.
+   [ ] Verificar exigências de inspeção aplicáveis (NR-13 / ASME / API / cliente).
 ══════════════════════════════════════════════════════════════════
-RESPONSÁVEL TÉCNICO: CALDEPRO BR • ENGENHARIA DE FABRICAÇÃO
+CALDEPRO BR • FERRAMENTA DE APOIO GEOMÉTRICO DE OFICINA
 ══════════════════════════════════════════════════════════════════
                     """.trimIndent()
 
