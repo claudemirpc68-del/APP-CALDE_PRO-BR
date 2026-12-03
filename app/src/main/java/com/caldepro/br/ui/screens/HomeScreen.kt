@@ -101,7 +101,7 @@ fun HomeScreen(navController: NavController) {
                 }
                 Spacer(modifier = Modifier.height(14.dp))
                 Text(
-                    text = "MÓDULOS DE CÁLCULO",
+                    text = "FUNCIONALIDADES",
                     style = MaterialTheme.typography.labelLarge,
                     color = IndustrialAmber,
                     fontSize = 13.sp,
@@ -115,7 +115,7 @@ fun HomeScreen(navController: NavController) {
                 IndustrialMenuButton(
                     title = "Desenvolvimento de Cilindro",
                     subtitle = "Diâmetro, espessura, folga de solda e corte",
-                    badge = "ATIVO v1.0",
+                    badge = "ATIVO",
                     isPrimary = true,
                     onClick = { navController.navigate(Screen.Cylinder.route) }
                 )
@@ -127,87 +127,6 @@ fun HomeScreen(navController: NavController) {
                     title = "Desenvolvimento de Cone",
                     subtitle = "Cones retos, truncados, raio e abertura angular",
                     onClick = { navController.navigate(Screen.Cone.route) }
-                )
-            }
-
-            // 3. Redução Concêntrica
-            item {
-                IndustrialMenuButton(
-                    title = "Redução Concêntrica",
-                    subtitle = "Transições circulares de diâmetros diferentes",
-                    onClick = { navController.navigate(Screen.ConcentricReducer.route) }
-                )
-            }
-
-            // 4. Curva de Gomos
-            item {
-                IndustrialMenuButton(
-                    title = "Curva de Gomos",
-                    subtitle = "Curvas de 90°, 45° ou qualquer grau com N setores",
-                    onClick = { navController.navigate(Screen.SegmentElbow.route) }
-                )
-            }
-
-            // 5. Peso da Chapa
-            item {
-                IndustrialMenuButton(
-                    title = "Peso da Chapa",
-                    subtitle = "Aço Carbono, Inox e Alumínio por dimensão e espessura",
-                    onClick = { navController.navigate(Screen.PlateWeight.route) }
-                )
-            }
-
-            // 6. Peso do Tubo
-            item {
-                IndustrialMenuButton(
-                    title = "Peso do Tubo",
-                    subtitle = "Tubulações industriais schedule e milimétricas",
-                    onClick = { navController.navigate(Screen.PipeWeight.route) }
-                )
-            }
-
-            // 7. Área da Chapa
-            item {
-                IndustrialMenuButton(
-                    title = "Área da Chapa",
-                    subtitle = "Metragem quadrada (m²) para corte e orçamento",
-                    onClick = { navController.navigate(Screen.PlateArea.route) }
-                )
-            }
-
-            // 8. Volume de Tanques
-            item {
-                IndustrialMenuButton(
-                    title = "Volume de Tanques",
-                    subtitle = "Cilíndricos verticais, horizontais e tampos torisféricos",
-                    onClick = { navController.navigate(Screen.TankVolume.route) }
-                )
-            }
-
-            // 9. Pitágoras
-            item {
-                IndustrialMenuButton(
-                    title = "Pitágoras",
-                    subtitle = "Triângulos, hipotenusas, esquadro 3-4-5 e diagonais",
-                    onClick = { navController.navigate(Screen.Pythagoras.route) }
-                )
-            }
-
-            // 10. Conversor mm/pol
-            item {
-                IndustrialMenuButton(
-                    title = "Conversor mm/pol",
-                    subtitle = "Milímetros, polegadas fracionárias (1/16, 1/8) e decimais",
-                    onClick = { navController.navigate(Screen.Converter.route) }
-                )
-            }
-
-            // 11. Configurações
-            item {
-                IndustrialMenuButton(
-                    title = "Configurações",
-                    subtitle = "Casas decimais, tolerâncias e preferências de cálculo",
-                    onClick = { navController.navigate(Screen.Settings.route) }
                 )
             }
 

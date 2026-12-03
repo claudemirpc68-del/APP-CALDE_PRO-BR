@@ -307,13 +307,14 @@ const baseDir = path.resolve(__dirname, '..');
 
 const arquivosEssenciais = [
     { caminho: 'CaldePro_BR_Simulador.html', desc: 'Simulador Offline HTML/Mobile' },
+    { caminho: 'index.html', desc: 'Página GitHub Pages (Mobile)' },
     { caminho: 'README.md', desc: 'Documentação Técnica' },
     { caminho: 'build.gradle.kts', desc: 'Build Gradle Root' },
     { caminho: 'app/build.gradle.kts', desc: 'Build Gradle App (Compose)' },
     { caminho: 'app/src/main/AndroidManifest.xml', desc: 'Manifest Android' },
     { caminho: 'app/src/main/java/com/caldepro/br/MainActivity.kt', desc: 'MainActivity' },
     { caminho: 'app/src/main/java/com/caldepro/br/domain/calculator/CaldeirariaEngine.kt', desc: 'Motor Kotlin CaldeirariaEngine' },
-    { caminho: 'app/src/main/java/com/caldepro/br/ui/screens/HomeScreen.kt', desc: 'Tela Inicial (11 Botões)' },
+    { caminho: 'app/src/main/java/com/caldepro/br/ui/screens/HomeScreen.kt', desc: 'Tela Inicial (2 Funcionalidades)' },
     { caminho: 'app/src/main/java/com/caldepro/br/ui/screens/CylinderScreen.kt', desc: 'Tela Módulo 1 (Cilindro)' },
     { caminho: 'app/src/test/java/com/caldepro/br/CaldeirariaEngineTest.kt', desc: 'Testes Unitários JUnit' }
 ];
@@ -324,30 +325,34 @@ arquivosEssenciais.forEach(item => {
     assert(existe, `Arquivo: ${item.caminho}`, item.desc);
 });
 
-// Verifica se os 11 botões estão presentes no HomeScreen.kt e no Simulador HTML
+// Verifica se apenas as 2 funcionalidades principais estão presentes no HomeScreen.kt e no Simulador HTML
 try {
     const homeKt = fs.readFileSync(path.join(baseDir, 'app/src/main/java/com/caldepro/br/ui/screens/HomeScreen.kt'), 'utf8');
     const simuladorHtml = fs.readFileSync(path.join(baseDir, 'CaldePro_BR_Simulador.html'), 'utf8');
+    const indexHtml = fs.readFileSync(path.join(baseDir, 'index.html'), 'utf8');
 
     const botoesEsperados = [
         "Desenvolvimento de Cilindro",
-        "Desenvolvimento de Cone",
+        "Desenvolvimento de Cone"
+    ];
+
+    const botoesRemovidos = [
         "Redução Concêntrica",
         "Curva de Gomos",
         "Peso da Chapa",
         "Peso do Tubo",
-        "Área da Chapa",
         "Volume de Tanques",
         "Pitágoras",
-        "Conversor mm/pol",
-        "Configurações"
+        "Conversor mm/pol"
     ];
 
-    let todosKt = botoesEsperados.every(b => homeKt.includes(b));
-    assert(todosKt, "HomeScreen.kt contém todos os 11 botões solicitados");
+    let todosKt = botoesEsperados.every(b => homeKt.includes(b)) && botoesRemovidos.every(b => !homeKt.includes(b));
+    assert(todosKt, "HomeScreen.kt mantém apenas as 2 funcionalidades principais");
 
-    let todosHtml = botoesEsperados.every(b => simuladorHtml.includes(b));
-    assert(todosHtml, "CaldePro_BR_Simulador.html contém todos os 11 botões solicitados");
+    let todosHtml = botoesEsperados.every(b => simuladorHtml.includes(b)) && botoesRemovidos.every(b => !simuladorHtml.includes(b));
+    assert(todosHtml, "CaldePro_BR_Simulador.html mantém apenas as 2 funcionalidades principais");
+
+    assert(simuladorHtml === indexHtml, "index.html está 100% sincronizado com CaldePro_BR_Simulador.html");
 
 } catch (e) {
     assert(false, "Erro ao inspecionar arquivos", e.message);

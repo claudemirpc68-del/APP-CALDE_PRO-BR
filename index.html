@@ -53,6 +53,22 @@
       position: relative;
     }
 
+    @media (max-width: 520px) {
+      body {
+        padding: 0;
+        align-items: stretch;
+        background-color: var(--bg);
+      }
+      .device-frame {
+        max-width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+
     /* Barra de status Android */
     .status-bar {
       height: 28px;
@@ -422,6 +438,32 @@
     .toast.show {
       opacity: 1;
     }
+
+    .btn-toggle-details {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      color: var(--cyan);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .btn-toggle-details:active {
+      background: var(--card);
+    }
+    .collapsible-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .collapsible-panel.open {
+      display: flex;
+    }
   </style>
 </head>
 <body>
@@ -449,20 +491,20 @@
         
         <div class="offline-card">
           <div style="font-size:18px; font-weight:900; letter-spacing:1px;">CALDEPRO BR</div>
-          <div style="font-size:12px; color:var(--text-sec); margin-top:2px;">Aplicativo Android para Caldeiraria e Soldagem</div>
+          <div style="font-size:12px; color:var(--text-sec); margin-top:2px;">Cálculos Essenciais de Caldeiraria</div>
           <div>
             <span class="offline-pill"><span class="dot-green"></span> 100% OFFLINE • OFICINA & CAMPO</span>
           </div>
         </div>
 
-        <div class="section-title">Módulos de Cálculo</div>
+        <div class="section-title">Funcionalidades</div>
 
         <!-- 1. Desenvolvimento de Cilindro -->
         <div class="menu-button highlight" onclick="openModule('cylinder')">
           <div>
             <div class="menu-title">
               Desenvolvimento de Cilindro
-              <span class="menu-tag">ATIVO v1.0</span>
+              <span class="menu-tag">ATIVO</span>
             </div>
             <div class="menu-desc">Diâmetro, espessura, folga de solda e corte</div>
           </div>
@@ -478,87 +520,6 @@
           <div class="menu-arrow">➔</div>
         </div>
 
-        <!-- 3. Redução Concêntrica -->
-        <div class="menu-button" onclick="openPlaceholder('Redução Concêntrica', 'Transições circulares de diâmetros diferentes para dutos e tubulações.', ['Diâmetro Maior (D1) e Menor (D2)', 'Altura da Redução (H)', 'Ângulo de inclinação', 'Gabarito de corte'])">
-          <div>
-            <div class="menu-title">Redução Concêntrica</div>
-            <div class="menu-desc">Transições circulares de diâmetros diferentes</div>
-          </div>
-          <div class="menu-arrow">➔</div>
-        </div>
-
-        <!-- 4. Curva de Gomos -->
-        <div class="menu-button" onclick="openPlaceholder('Curva de Gomos', 'Traçado de curvas em gomos para tubulações de grande porte.', ['Curvas de 90°, 45° ou qualquer grau', 'N gomos e 2 meio-gomos', 'Raio de curvatura (R)', 'Tabela de geratrizes'])">
-          <div>
-            <div class="menu-title">Curva de Gomos</div>
-            <div class="menu-desc">Curvas de 90°, 45° ou qualquer grau com N setores</div>
-          </div>
-          <div class="menu-arrow">➔</div>
-        </div>
-
-        <!-- 5. Peso da Chapa -->
-        <div class="menu-button" onclick="openPlaceholder('Peso da Chapa', 'Cálculo de massa de chapas planas para orçamento e içamento.', ['Aço Carbono (7,85 kg/m²/mm)', 'Aço Inox (8,00 kg/m²/mm)', 'Alumínio (2,70 kg/m²/mm)', 'Peso por m² e peso total'])">
-          <div>
-            <div class="menu-title">Peso da Chapa</div>
-            <div class="menu-desc">Aço Carbono, Inox e Alumínio por dimensão e espessura</div>
-          </div>
-          <div class="menu-arrow">➔</div>
-        </div>
-
-        <!-- 6. Peso do Tubo -->
-        <div class="menu-button" onclick="openPlaceholder('Peso do Tubo', 'Massa linear e total de tubos industriais.', ['Diâmetro Externo e Parede (mm)', 'Tabela Schedule 10/40/80', 'Peso vazio e com água para teste'])">
-          <div>
-            <div class="menu-title">Peso do Tubo</div>
-            <div class="menu-desc">Tubulações industriais schedule e milimétricas</div>
-          </div>
-          <div class="menu-arrow">➔</div>
-        </div>
-
-        <!-- 7. Área da Chapa -->
-        <div class="menu-button" onclick="openPlaceholder('Área da Chapa', 'Cálculo de metragem quadrada de chapa para compra e pintura.', ['Retângulos e polígonos', 'Aproveitamento e perdas', 'Consumo de tinta por m²'])">
-          <div>
-            <div class="menu-title">Área da Chapa</div>
-            <div class="menu-desc">Metragem quadrada (m²) para corte e orçamento</div>
-          </div>
-          <div class="menu-arrow">➔</div>
-        </div>
-
-        <!-- 8. Volume de Tanques -->
-        <div class="menu-button" onclick="openPlaceholder('Volume de Tanques', 'Cálculo de capacidade em litros e m³.', ['Tanques verticais e horizontais', 'Tampos abaulados e torisféricos', 'Régua de medição de nível'])">
-          <div>
-            <div class="menu-title">Volume de Tanques</div>
-            <div class="menu-desc">Cilíndricos verticais, horizontais e tampos torisféricos</div>
-          </div>
-          <div class="menu-arrow">➔</div>
-        </div>
-
-        <!-- 9. Pitágoras -->
-        <div class="menu-button" onclick="openPlaceholder('Pitágoras & Esquadro', 'Alinhamento e esquadrejamento de estruturas e chapas.', ['Hipotenusa (a² + b² = c²)', 'Regra do esquadro 3-4-5', 'Conferência de diagonais'])">
-          <div>
-            <div class="menu-title">Pitágoras</div>
-            <div class="menu-desc">Triângulos, hipotenusas, esquadro 3-4-5 e diagonais</div>
-          </div>
-          <div class="menu-arrow">➔</div>
-        </div>
-
-        <!-- 10. Conversor mm/pol -->
-        <div class="menu-button" onclick="openPlaceholder('Conversor mm/pol', 'Conversões rápidas para o chão de fábrica.', ['Milímetros para polegada fracionária', 'Fração para decimal', 'Tabela de bitolas de chapas'])">
-          <div>
-            <div class="menu-title">Conversor mm/pol</div>
-            <div class="menu-desc">Milímetros, polegadas fracionárias (1/16, 1/8) e decimais</div>
-          </div>
-          <div class="menu-arrow">➔</div>
-        </div>
-
-        <!-- 11. Configurações -->
-        <div class="menu-button" onclick="openSettings()">
-          <div>
-            <div class="menu-title">Configurações</div>
-            <div class="menu-desc">Casas decimais, tolerâncias e preferências de cálculo</div>
-          </div>
-          <div class="menu-arrow">➔</div>
-        </div>
-
         <div style="height: 20px;"></div>
       </div>
 
@@ -566,36 +527,43 @@
       <!-- ================= MÓDULO 1: DESENVOLVIMENTO DE CILINDRO ================= -->
       <div class="screen" id="screenCylinder">
         
-        <!-- Bloco Fórmula -->
-        <div class="card-box">
-          <div style="font-size:11px; font-weight:800; color:var(--amber);">FÓRMULA INDUSTRIAL & CRITÉRIO DE CALANDRAGEM</div>
-          <div style="font-size:17px; font-weight:800; color:#fff; margin-top:4px;">Desenvolvimento = π × Diâmetro</div>
-          <div class="mode-selector">
-            <button class="mode-btn active" id="modeNeutral" onclick="setMode('neutral')">Diâmetro Médio (Dm = Dext - e) ⭐</button>
-            <button class="mode-btn" id="modeExternal" onclick="setMode('external')">Diâmetro Externo (π × Dext)</button>
+        <!-- Critério de Cálculo -->
+        <div class="card-box" style="padding: 10px 12px;">
+          <div style="font-size:11px; font-weight:800; color:var(--amber);">CRITÉRIO DE CALANDRAGEM</div>
+          <div class="mode-selector" style="margin-top:6px;">
+            <button class="mode-btn active" id="modeNeutral" onclick="setMode('neutral')">Diâmetro Médio (Dm) ⭐</button>
+            <button class="mode-btn" id="modeExternal" onclick="setMode('external')">Diâmetro Externo (Dext)</button>
           </div>
         </div>
 
-        <!-- Predefinições de Oficina / Calandra Real -->
-        <div class="preset-btns" style="flex-wrap: wrap;">
-          <button class="btn-preset cyan" style="flex: 1 1 100%; border-width: 1.5px; font-size: 13px;" onclick="loadExample(3500, 12.5, 0, 2000, 'neutral')">⚡ Vaso de Pressão / Tanque (D = 3500 mm • e = 12,5 mm)</button>
-          <button class="btn-preset" style="flex: 1;" onclick="loadExample(600, 6.35, 2.0, 1500, 'neutral')">⚡ Calandra Real (D = 600 mm • 1/4" • Raiz 2mm)</button>
-          <button class="btn-preset" style="flex: 1;" onclick="loadExample(1200, 9.53, 0, 2000, 'neutral')">⚡ Duto Pesado (D = 1200 mm • 3/8")</button>
+        <!-- Predefinições Rápidas -->
+        <div class="preset-btns">
+          <button class="btn-preset cyan" onclick="loadExample(3500, 12.5, 0, 2000, 'neutral')">Vaso 3500</button>
+          <button class="btn-preset" onclick="loadExample(600, 6.35, 2.0, 1500, 'neutral')">Calandra 600</button>
+          <button class="btn-preset" onclick="loadExample(1200, 9.53, 0, 2000, 'neutral')">Duto 1200</button>
         </div>
 
-        <div class="section-title">Parâmetros de Fabricação</div>
+        <!-- Inputs -->
+        <div class="row-2">
+          <div class="input-group" style="margin-bottom:0;">
+            <label class="input-label">Diâmetro Ext. (mm)</label>
+            <div class="input-wrapper">
+              <input type="number" id="inDiameter" class="input-field" value="3500" step="any" oninput="calculate()">
+              <span class="input-unit">mm</span>
+            </div>
+          </div>
 
-        <!-- Inputs Obrigatórios -->
-        <div class="input-group">
-          <label class="input-label">Diâmetro Externo (mm)</label>
-          <div class="input-wrapper">
-            <input type="number" id="inDiameter" class="input-field" value="3500" step="any" oninput="calculate()">
-            <span class="input-unit">mm</span>
+          <div class="input-group" style="margin-bottom:0;">
+            <label class="input-label">Altura Virola (mm)</label>
+            <div class="input-wrapper">
+              <input type="number" id="inHeight" class="input-field" value="2000" step="any" oninput="calculate()">
+              <span class="input-unit">mm</span>
+            </div>
           </div>
         </div>
 
         <div class="row-2">
-          <div class="input-group">
+          <div class="input-group" style="margin-bottom:0;">
             <label class="input-label">Espessura (mm)</label>
             <div class="input-wrapper">
               <input type="number" id="inThickness" class="input-field" value="12.5" step="any" oninput="calculate()">
@@ -603,7 +571,7 @@
             </div>
           </div>
 
-          <div class="input-group">
+          <div class="input-group" style="margin-bottom:0;">
             <label class="input-label">Folga Solda (mm)</label>
             <div class="input-wrapper">
               <input type="number" id="inWeldGap" class="input-field" value="0" step="any" oninput="calculate()">
@@ -611,16 +579,6 @@
             </div>
           </div>
         </div>
-
-        <div class="input-group">
-          <label class="input-label">Altura da Virola (mm) [Para Área & Peso]</label>
-          <div class="input-wrapper">
-            <input type="number" id="inHeight" class="input-field" value="2000" step="any" oninput="calculate()">
-            <span class="input-unit">mm</span>
-          </div>
-        </div>
-
-        <div class="section-title">Resultados do Desenvolvimento</div>
 
         <!-- 1. Comprimento da Chapa -->
         <div class="result-card">
@@ -632,101 +590,80 @@
           <div class="result-formula" id="outFormula">C = π × 500,00 = 1570,80 mm</div>
         </div>
 
-        <!-- 2. Área da Chapa -->
-        <div class="result-card sub">
-          <div class="result-label" style="color:var(--orange);">Área da Chapa</div>
-          <div class="result-val-row">
-            <span class="result-value" id="outAreaM2" style="font-size:22px;">1,5708</span>
-            <span class="result-unit">m²</span>
+        <!-- 2. Área & Peso em 2 colunas -->
+        <div class="row-2">
+          <div class="result-card sub" style="padding:10px 12px;">
+            <div class="result-label" style="color:var(--orange);">Área</div>
+            <div class="result-val-row">
+              <span class="result-value" id="outAreaM2" style="font-size:19px;">1,5708</span>
+              <span class="result-unit" style="font-size:13px;">m²</span>
+            </div>
+            <div class="result-formula" id="outAreaMm2" style="font-size:10px;">—</div>
           </div>
-          <div class="result-formula" id="outAreaMm2">1.570.796 mm² (Comprimento × Altura)</div>
+
+          <div class="result-card sub" id="boxWeight" style="padding:10px 12px;">
+            <div class="result-label" style="color:var(--amber);">Peso Aço</div>
+            <div class="result-val-row">
+              <span class="result-value" id="outWeight" style="font-size:19px;">0,00</span>
+              <span class="result-unit" style="font-size:13px;">kg</span>
+            </div>
+            <div class="result-formula" style="font-size:10px;">7,85 kg/m²/mm</div>
+          </div>
         </div>
 
-        <!-- 3. Peso Estimado -->
-        <div class="result-card sub" id="boxWeight">
-          <div class="result-label" style="color:var(--amber);">Peso Estimado (Aço Carbono)</div>
-          <div class="result-val-row">
-            <span class="result-value" id="outWeight" style="font-size:22px;">0,00</span>
-            <span class="result-unit">kg</span>
-          </div>
-          <div class="result-formula">Densidade: 7,85 kg/m²/mm</div>
-        </div>
-
-        <!-- Card: Critérios de Fabricação & Calandragem (Externo vs Médio) -->
-        <div class="section-title" style="color:var(--amber);">Critérios de Fabricação & Calandragem</div>
-        <div class="card-box" style="border: 1.5px solid var(--amber); background: #161A22; padding: 12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <div style="font-size:11px; font-weight:800; color:var(--amber); display:flex; align-items:center; gap:6px;">
-              <span>⚡</span> COMPARATIVO DE CORTE: EXTERNO vs MÉDIO
+        <!-- Comparativo Compacto: Dm vs Dext -->
+        <div class="card-box" style="border: 1px solid var(--amber); background: #161A22; padding: 10px 12px;">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <div>
+              <div style="font-size:10px; color:var(--text-sec); font-weight:700;">DIÂM. MÉDIO (Dm)</div>
+              <div style="font-size:14px; font-weight:900; color:var(--green);" id="cmpMedioVal">10.956,30 mm</div>
             </div>
-            <span id="badgeCriterio" style="font-size:9px; font-weight:800; background:rgba(255,179,0,0.18); color:var(--amber); padding:2px 6px; border-radius:4px; border:1px solid var(--amber);">PADRÃO VASOS & TANQUES</span>
-          </div>
-
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
-            <div style="background:var(--surface); padding:8px 10px; border-radius:8px; border:1px solid var(--card-border);">
-              <div style="font-size:10px; color:var(--text-sec); font-weight:700;">DIÂMETRO MÉDIO (Dm)</div>
-              <div style="font-size:15px; font-weight:900; color:var(--green); margin-top:2px;" id="cmpMedioVal">10.956,30 mm</div>
-              <div style="font-size:9px; color:var(--text-sec);">Dm = Dext - e (Recomendado)</div>
-            </div>
-            <div style="background:var(--surface); padding:8px 10px; border-radius:8px; border:1px solid var(--card-border);">
-              <div style="font-size:10px; color:var(--text-sec); font-weight:700;">DIÂMETRO EXTERNO (Dext)</div>
-              <div style="font-size:15px; font-weight:900; color:#fff; margin-top:2px;" id="cmpExternoVal">10.995,57 mm</div>
-              <div style="font-size:9px; color:var(--text-sec);">Dext direto (sem desconto)</div>
+            <div>
+              <div style="font-size:10px; color:var(--text-sec); font-weight:700;">DIÂM. EXTERNO (Dext)</div>
+              <div style="font-size:14px; font-weight:900; color:#fff;" id="cmpExternoVal">10.995,57 mm</div>
             </div>
           </div>
-
-          <div id="boxDiferencaAlerta" style="background:rgba(255, 61, 0, 0.12); border:1px solid rgba(255, 61, 0, 0.4); border-radius:8px; padding:8px 10px; margin-bottom:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:11px; font-weight:800; color:#FF5252;">⚠️ SOBRA SE CORTAR POR Dext:</span>
-              <span style="font-size:14px; font-weight:900; color:#FF5252;" id="cmpDiferencaVal">+39,27 mm</span>
-            </div>
-            <div style="font-size:10px; color:var(--text-sec); margin-top:2px;">Fórmula da divergência: ΔC = π × e = π × Espessura</div>
-          </div>
-
-          <div style="font-size:11px; color:#CAD1DB; line-height:1.45; background:var(--surface); padding:10px; border-radius:8px; border:1px solid var(--card-border);">
-            <strong style="color:var(--orange-light);">📌 Observação Importante de Fabricação:</strong>
-            <div style="margin-top:3px;">
-              Para calandragem e fabricação de vasos de pressão e tanques (ASME / NBR 7821), o desenvolvimento é feito normalmente pelo <strong>diâmetro médio / linha neutra ($D_m = D_{ext} - e$)</strong>. Usar diâmetro externo direto gera sobra de perímetro na montagem.
-            </div>
-            <div style="margin-top:6px; font-size:10.5px; color:var(--amber);">
-              ✔ Procedimentos a confirmar com a calandragem:
-              <br>• 1. Desenvolvimento por Diâmetro Médio ($D_m$ - mais comum para chapas grossas);
-              <br>• 2. Desenvolvimento por Diâmetro Externo ($D_{ext}$);
-              <br>• 3. Compensação elástica da chapa (springback).
-            </div>
+          <div id="boxDiferencaAlerta" style="margin-top:8px; padding-top:6px; border-top:1px solid rgba(255,61,0,0.3); display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11px; font-weight:800; color:#FF5252;">⚠️ Sobra por Dext (π×e):</span>
+            <span style="font-size:13px; font-weight:900; color:#FF5252;" id="cmpDiferencaVal">+39,27 mm</span>
           </div>
         </div>
 
         <!-- Desenho 2D Cotado -->
-        <div class="section-title">Planificação 2D da Chapa</div>
         <div class="canvas-container">
           <canvas id="plateCanvas"></canvas>
         </div>
 
-        <!-- Campo Visível: Relatório Técnico de Corte do Cilindro -->
-        <div class="section-title" style="color:var(--cyan);">Relatório Técnico de Corte</div>
-        <div class="card-box" style="border: 1.5px solid var(--cyan); background: #13171F; padding: 12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <div style="font-size:11px; font-weight:800; color:var(--cyan); display:flex; align-items:center; gap:6px;">
-              <span style="display:inline-block; width:8px; height:8px; background:var(--cyan); border-radius:2px;"></span>
-              MEMÓRIA DE CÁLCULO INDUSTRIAL
+        <!-- Detalhes e Relatório Recolhíveis -->
+        <button class="btn-toggle-details" id="btnToggleDetails" onclick="toggleDetails()">
+          <span>📄 Ver Relatório Técnico e Observações</span>
+          <span id="toggleDetailsIcon">▼</span>
+        </button>
+
+        <div class="collapsible-panel" id="detailsPanel">
+          <div style="font-size:11px; color:#CAD1DB; line-height:1.45; background:var(--surface); padding:10px; border-radius:8px; border:1px solid var(--card-border);">
+            <strong style="color:var(--orange-light);">📌 Observação de Fabricação:</strong>
+            <div style="margin-top:3px;">
+              Para vasos e tanques (ASME / NBR 7821), adote o <strong>Diâmetro Médio (Dm = Dext - e)</strong>. Confirmar com a calandragem o critério e o springback.
             </div>
-            <span style="font-size:9px; font-weight:800; color:var(--orange-light); background:#222730; padding:2px 6px; border-radius:4px; border:1px solid var(--card-border);">OFICINA & CAMPO</span>
           </div>
-          <pre id="reportBox" style="background:#0D0F13; border:1px solid var(--card-border); border-radius:8px; padding:10px; color:#F1F4F8; font-family:monospace; font-size:11px; line-height:1.45; overflow-x:auto; white-space:pre-wrap; margin:0;"></pre>
+
+          <div class="card-box" style="border: 1px solid var(--cyan); background: #13171F; padding: 10px;">
+            <pre id="reportBox" style="background:#0D0F13; border:1px solid var(--card-border); border-radius:8px; padding:10px; color:#F1F4F8; font-family:monospace; font-size:10.5px; line-height:1.4; overflow-x:auto; white-space:pre-wrap; margin:0;"></pre>
+          </div>
         </div>
 
         <!-- Botões de Ação do Relatório -->
-        <div style="display:flex; gap:8px; margin-top:6px;">
-          <button class="btn-action" style="flex:1; margin-top:0;" onclick="copyResults()">
-            <span>📋</span> Copiar Relatório
+        <div style="display:flex; gap:8px;">
+          <button class="btn-action" style="flex:1; margin-top:0; padding:12px;" onclick="copyResults()">
+            <span>📋</span> Copiar
           </button>
-          <button class="btn-action" style="flex:1; margin-top:0; background:var(--card); border:1.5px solid var(--cyan); color:var(--cyan);" onclick="downloadReport()">
+          <button class="btn-action" style="flex:1; margin-top:0; padding:12px; background:var(--card); border:1.5px solid var(--cyan); color:var(--cyan);" onclick="downloadReport()">
             <span>💾</span> Baixar TXT
           </button>
         </div>
 
-        <div style="height: 24px;"></div>
+        <div style="height: 16px;"></div>
       </div>
 
 
@@ -821,6 +758,15 @@
       document.getElementById('headerSub').textContent = 'Preferências do Aplicativo';
     }
 
+    function toggleDetails() {
+      const panel = document.getElementById('detailsPanel');
+      const icon = document.getElementById('toggleDetailsIcon');
+      if (panel) {
+        const isOpen = panel.classList.toggle('open');
+        if (icon) icon.textContent = isOpen ? '▲' : '▼';
+      }
+    }
+
     function setMode(mode) {
       currentMode = mode;
       document.getElementById('modeExternal').classList.toggle('active', mode === 'external');
@@ -898,7 +844,7 @@ a cada novo caractere ou parâmetro digitado.
       document.getElementById('outLength').textContent = formatNumber(comprimentoFinal, 2);
       document.getElementById('outFormula').textContent = formulaStr;
       document.getElementById('outAreaM2').textContent = formatNumber(areaM2, 4);
-      document.getElementById('outAreaMm2').textContent = `${formatNumber(areaMm2, 0)} mm² (L: ${formatNumber(comprimentoFinal, 1)} × H: ${formatNumber(altura, 0)})`;
+      document.getElementById('outAreaMm2').textContent = `${formatNumber(areaMm2, 0)} mm²`;
       document.getElementById('outWeight').textContent = formatNumber(pesoKg, 2);
 
       // Atualiza Card Comparativo
@@ -908,7 +854,7 @@ a cada novo caractere ou parâmetro digitado.
 
       const boxAlerta = document.getElementById('boxDiferencaAlerta');
       if (boxAlerta) {
-        boxAlerta.style.display = espessura > 0 ? 'block' : 'none';
+        boxAlerta.style.display = espessura > 0 ? 'flex' : 'none';
       }
 
       // Atualiza o Campo do Relatório de Corte em Tempo Real

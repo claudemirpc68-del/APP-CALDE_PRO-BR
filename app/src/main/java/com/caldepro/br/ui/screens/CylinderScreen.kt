@@ -44,6 +44,7 @@ fun CylinderScreen(navController: NavController) {
     var folgaSoldaText by remember { mutableStateOf("0") }
     var alturaText by remember { mutableStateOf("2000") }
     var selectedMode by remember { mutableStateOf(CalculationMode.NEUTRAL_AXIS) }
+    var showDetails by remember { mutableStateOf(false) }
 
     // Parse numérico com suporte a vírgula e ponto
     val diametroVal = diametroText.replace(',', '.').toDoubleOrNull() ?: 0.0
@@ -199,11 +200,11 @@ fun CylinderScreen(navController: NavController) {
                 }
             }
 
-            // Predefinições de Oficina / Calandra Real
+            // Predefinições Rápidas
             item {
-                Column(
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedButton(
                         onClick = {
@@ -213,67 +214,47 @@ fun CylinderScreen(navController: NavController) {
                             alturaText = "2000"
                             selectedMode = CalculationMode.NEUTRAL_AXIS
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = WeldCyan
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(1.5.dp, WeldCyan)
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = WeldCyan),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, WeldCyan)
                     ) {
-                        Text(
-                            text = "⚡ Vaso de Pressão / Tanque (D = 3500 mm • e = 12,5 mm)",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp
-                        )
+                        Text(text = "Vaso 3500", fontWeight = FontWeight.Bold, fontSize = 11.sp)
                     }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    OutlinedButton(
+                        onClick = {
+                            diametroText = "600"
+                            espessuraText = "6.35"
+                            folgaSoldaText = "2.0"
+                            alturaText = "1500"
+                            selectedMode = CalculationMode.NEUTRAL_AXIS
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(8.dp),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = IndustrialOrangeLight),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, IndustrialOrangeLight)
                     ) {
-                        OutlinedButton(
-                            onClick = {
-                                diametroText = "600"
-                                espessuraText = "6.35"
-                                folgaSoldaText = "2.0"
-                                alturaText = "1500"
-                                selectedMode = CalculationMode.NEUTRAL_AXIS
-                            },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = IndustrialOrangeLight
-                            ),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, IndustrialOrangeLight)
-                        ) {
-                            Text(
-                                text = "⚡ Calandra 1/4\" (D = 600 • 2mm raiz)",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp
-                            )
-                        }
+                        Text(text = "Calandra 600", fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    }
 
-                        OutlinedButton(
-                            onClick = {
-                                diametroText = "1200"
-                                espessuraText = "9.53"
-                                folgaSoldaText = "0"
-                                alturaText = "2000"
-                                selectedMode = CalculationMode.NEUTRAL_AXIS
-                            },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = IndustrialAmber
-                            ),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, IndustrialAmber)
-                        ) {
-                            Text(
-                                text = "⚡ Duto Pesado 3/8\" (D = 1200)",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp
-                            )
-                        }
+                    OutlinedButton(
+                        onClick = {
+                            diametroText = "1200"
+                            espessuraText = "9.53"
+                            folgaSoldaText = "0"
+                            alturaText = "2000"
+                            selectedMode = CalculationMode.NEUTRAL_AXIS
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(8.dp),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = IndustrialAmber),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, IndustrialAmber)
+                    ) {
+                        Text(text = "Duto 1200", fontWeight = FontWeight.Bold, fontSize = 11.sp)
                     }
                 }
             }
@@ -497,70 +478,33 @@ fun CylinderScreen(navController: NavController) {
                             }
 
                             if (espessuraVal > 0.0) {
-                                Spacer(modifier = Modifier.height(10.dp))
+                                Spacer(modifier = Modifier.height(8.dp))
                                 Surface(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(8.dp),
                                     color = Color(0x2BFF3D00),
                                     border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x66FF3D00))
                                 ) {
-                                    Column(modifier = Modifier.padding(10.dp)) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = "⚠️ SOBRA SE CORTAR POR Dext:",
-                                                fontSize = 11.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color(0xFFFF5252)
-                                            )
-                                            Text(
-                                                text = "+$diferencaFmt mm",
-                                                fontSize = 14.sp,
-                                                fontWeight = FontWeight.Black,
-                                                color = Color(0xFFFF5252)
-                                            )
-                                        }
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
                                         Text(
-                                            text = "Fórmula da divergência: ΔC = π × e = π × Espessura",
-                                            fontSize = 10.sp,
-                                            color = TextSecondary
+                                            text = "⚠️ Sobra por Dext (π×e):",
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFFFF5252)
+                                        )
+                                        Text(
+                                            text = "+$diferencaFmt mm",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Black,
+                                            color = Color(0xFFFF5252)
                                         )
                                     }
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(8.dp),
-                                color = IndustrialSurface,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, IndustrialCardBorder)
-                            ) {
-                                Column(modifier = Modifier.padding(10.dp)) {
-                                    Text(
-                                        text = "📌 Observação de Oficina & Montagem:",
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = IndustrialOrangeLight
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = "Para fabricação de vasos de pressão e tanques (normas ASME / ABNT NBR 7821), o desenvolvimento é feito normalmente pelo diâmetro médio / linha neutra (Dm = Dext - e). Cortar pelo diâmetro externo gera sobra de cerca de $diferencaFmt mm na montagem com tampos e flanges.",
-                                        fontSize = 11.sp,
-                                        color = Color(0xFFCAD1DB),
-                                        lineHeight = 15.sp
-                                    )
-                                    Spacer(modifier = Modifier.height(6.dp))
-                                    Text(
-                                        text = "✔ Procedimentos da calandragem a confirmar:\n• 1. Desenvolvimento por Diâmetro Médio (Dm);\n• 2. Desenvolvimento por Diâmetro Externo (Dext);\n• 3. Compensação elástica (springback para conformação a frio).",
-                                        fontSize = 10.sp,
-                                        color = IndustrialAmber,
-                                        lineHeight = 14.sp
-                                    )
                                 }
                             }
                         }
@@ -645,95 +589,65 @@ RESPONSÁVEL TÉCNICO: CALDEPRO BR • ENGENHARIA DE FABRICAÇÃO
 ══════════════════════════════════════════════════════════════════
                     """.trimIndent()
 
-                    Text(
-                        text = "RELATÓRIO TÉCNICO DE CORTE (CAMPO DE EXIBIÇÃO)",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = WeldCyan,
-                        fontSize = 12.sp,
-                        letterSpacing = 1.sp
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Surface(
+                    OutlinedButton(
+                        onClick = { showDetails = !showDetails },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF14181F),
-                        border = androidx.compose.foundation.BorderStroke(1.5.dp, WeldCyan.copy(alpha = 0.7f))
+                        shape = RoundedCornerShape(10.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = WeldCyan),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, IndustrialCardBorder)
                     ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Surface(
-                                        shape = RoundedCornerShape(4.dp),
-                                        color = WeldCyan,
-                                        modifier = Modifier.size(8.dp)
-                                    ) {}
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = "MEMÓRIA DE CÁLCULO INDUSTRIAL",
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 12.sp,
-                                        color = WeldCyan
-                                    )
-                                }
-                                Surface(
-                                    shape = RoundedCornerShape(4.dp),
-                                    color = Color(0xFF222730),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, IndustrialCardBorder)
-                                ) {
-                                    Text(
-                                        text = "OFICINA & CAMPO",
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = IndustrialOrangeLight,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                    )
-                                }
-                            }
+                        Text(
+                            text = if (showDetails) "▲ Ocultar Relatório Técnico" else "📄 Ver Relatório Técnico Completo",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp
+                        )
+                    }
 
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            // Texto Monospaçado do Relatório
-                            Text(
-                                text = relatorioTexto,
-                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                                fontSize = 11.sp,
-                                color = TextPrimary,
-                                lineHeight = 16.sp,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(Color(0xFF0D0F13), RoundedCornerShape(8.dp))
-                                    .border(1.dp, IndustrialCardBorder, RoundedCornerShape(8.dp))
-                                    .padding(12.dp)
-                            )
-
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            // Botão Copiar
-                            Button(
-                                onClick = {
-                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    clipboard.setPrimaryClip(ClipData.newPlainText("Relatório CaldePro BR", relatorioTexto))
-                                    Toast.makeText(context, "Relatório copiado com sucesso!", Toast.LENGTH_SHORT).show()
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = IndustrialOrange),
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Icon(imageVector = Icons.Default.ContentCopy, contentDescription = null, tint = Color.Black)
-                                Spacer(modifier = Modifier.width(8.dp))
+                    if (showDetails) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            color = Color(0xFF14181F),
+                            border = androidx.compose.foundation.BorderStroke(1.5.dp, WeldCyan.copy(alpha = 0.7f))
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
                                 Text(
-                                    text = "Copiar Relatório de Corte",
-                                    color = Color.Black,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 14.sp
+                                    text = relatorioTexto,
+                                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                                    fontSize = 10.5.sp,
+                                    color = TextPrimary,
+                                    lineHeight = 15.sp,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(Color(0xFF0D0F13), RoundedCornerShape(8.dp))
+                                        .border(1.dp, IndustrialCardBorder, RoundedCornerShape(8.dp))
+                                        .padding(10.dp)
                                 )
                             }
                         }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Button(
+                        onClick = {
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText("Relatório CaldePro BR", relatorioTexto))
+                            Toast.makeText(context, "Relatório copiado com sucesso!", Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = IndustrialOrange),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Icon(imageVector = Icons.Default.ContentCopy, contentDescription = null, tint = Color.Black)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Copiar Relatório de Corte",
+                            color = Color.Black,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        )
                     }
                 }
             } else {
