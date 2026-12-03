@@ -225,23 +225,6 @@ fun CylinderScreen(navController: NavController) {
 
                     OutlinedButton(
                         onClick = {
-                            diametroText = "600"
-                            espessuraText = "6.35"
-                            folgaSoldaText = "2.0"
-                            alturaText = "1500"
-                            selectedMode = CalculationMode.NEUTRAL_AXIS
-                        },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = IndustrialOrangeLight),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, IndustrialOrangeLight)
-                    ) {
-                        Text(text = "Calandra 600", fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                    }
-
-                    OutlinedButton(
-                        onClick = {
                             diametroText = "1200"
                             espessuraText = "9.53"
                             folgaSoldaText = "0"
@@ -255,6 +238,22 @@ fun CylinderScreen(navController: NavController) {
                         border = androidx.compose.foundation.BorderStroke(1.dp, IndustrialAmber)
                     ) {
                         Text(text = "Duto 1200", fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            diametroText = ""
+                            espessuraText = ""
+                            folgaSoldaText = ""
+                            alturaText = ""
+                        },
+                        modifier = Modifier.weight(0.8f),
+                        shape = RoundedCornerShape(8.dp),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFF5252)),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFF5252))
+                    ) {
+                        Text(text = "Limpar", fontWeight = FontWeight.Bold, fontSize = 11.sp)
                     }
                 }
             }
